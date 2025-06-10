@@ -19,6 +19,8 @@ import type {
 import type { IStorage } from "./storage";
 
 export class SimpleNotionStorage implements IStorage {
+  private circleNotionIdMap: Map<number, string> = new Map();
+  
   // User operations - simplified for Replit Auth
   async getUser(id: string): Promise<User | undefined> {
     return {
@@ -168,18 +170,27 @@ export class SimpleNotionStorage implements IStorage {
 
     try {
       const response = await notion.databases.query({ database_id: db.id });
-      return response.results.map((page: any, index) => ({
-        id: index + 1,
-        name: page.properties.Name?.title?.[0]?.plain_text || "Untitled Circle",
-        purpose: page.properties.Purpose?.rich_text?.[0]?.plain_text || null,
-        domain: page.properties.Domain?.rich_text?.[0]?.plain_text || null,
-        organizationId: 1,
-        parentCircleId: null,
-        leadLinkUserId: null,
-        isActive: page.properties.Active?.checkbox !== false,
-        createdAt: new Date(page.created_time),
-        updatedAt: new Date(page.last_edited_time),
-      }));
+      
+      // Store mapping for consistent ID generation
+      this.circleNotionIdMap = this.circleNotionIdMap || new Map();
+      
+      return response.results.map((page: any, index) => {
+        const numericId = index + 1;
+        this.circleNotionIdMap.set(numericId, page.id);
+        
+        return {
+          id: numericId,
+          name: page.properties.Name?.title?.[0]?.plain_text || "Untitled Circle",
+          purpose: page.properties.Purpose?.rich_text?.[0]?.plain_text || null,
+          domain: page.properties.Domain?.rich_text?.[0]?.plain_text || null,
+          organizationId: 1,
+          parentCircleId: null,
+          leadLinkUserId: null,
+          isActive: page.properties.Active?.checkbox !== false,
+          createdAt: new Date(page.created_time),
+          updatedAt: new Date(page.last_edited_time),
+        };
+      });
     } catch (error) {
       console.error("Error fetching circles:", error);
       return [];
@@ -203,8 +214,35 @@ export class SimpleNotionStorage implements IStorage {
 
   // Role operations
   async createRole(role: InsertRole): Promise<Role> {
+    const db = await findDatabaseByTitle("Roles");
+    if (!db) throw new Error("Roles database not found");
+
+    // Get the circle's Notion page ID
+    const circlesDb = await findDatabaseByTitle("Circles");
+    if (!circlesDb) throw new Error("Circles database not found");
+    
+    const circlesResponse = await notion.databases.query({ database_id: circlesDb.id });
+    const targetCircle = circlesResponse.results.find((circle: any) => 
+      this.generateIdFromNotionId(circle.id) === role.circleId
+    );
+
+    if (!targetCircle) throw new Error(`Circle with ID ${role.circleId} not found`);
+
+    // Create role in Notion
+    const page = await notion.pages.create({
+      parent: { database_id: db.id },
+      properties: {
+        Name: { title: [{ text: { content: role.name } }] },
+        Purpose: { rich_text: [{ text: { content: role.purpose || "" } }] },
+        Domain: { rich_text: [{ text: { content: role.domain || "" } }] },
+        Circle: { relation: [{ id: targetCircle.id }] },
+        CoreRole: { checkbox: role.isCore || false },
+        Active: { checkbox: true }
+      }
+    });
+
     return {
-      id: Date.now(),
+      id: this.generateIdFromNotionId(page.id),
       name: role.name,
       purpose: role.purpose || null,
       domain: role.domain || null,
@@ -239,15 +277,33 @@ export class SimpleNotionStorage implements IStorage {
     }
 
     try {
+      // Get all circles to match circle relations
+      const circlesDb = await findDatabaseByTitle("Circles");
+      const circlesResponse = await notion.databases.query({ database_id: circlesDb!.id });
+      const targetCircle = circlesResponse.results.find((circle: any) => 
+        this.generateIdFromNotionId(circle.id) === circleId
+      );
+
+      if (!targetCircle) {
+        console.log(`No circle found with ID ${circleId}`);
+        return [];
+      }
+
+      // Query roles and filter by circle relation
       const response = await notion.databases.query({ database_id: db.id });
-      return response.results.map((page: any, index) => ({
-        id: index + 1,
+      const filteredRoles = response.results.filter((page: any) => {
+        const circleRelations = page.properties.Circle?.relation || [];
+        return circleRelations.some((rel: any) => rel.id === targetCircle.id);
+      });
+
+      return filteredRoles.map((page: any) => ({
+        id: this.generateIdFromNotionId(page.id),
         name: page.properties.Name?.title?.[0]?.plain_text || "Untitled Role",
         purpose: page.properties.Purpose?.rich_text?.[0]?.plain_text || null,
         domain: page.properties.Domain?.rich_text?.[0]?.plain_text || null,
         accountabilities: page.properties.Accountabilities?.multi_select?.map((item: any) => item.name) || [],
         circleId: circleId,
-        assignedUserId: null,
+        assignedUserId: page.properties.AssignedUser?.people?.[0]?.id || null,
         isCore: page.properties.CoreRole?.checkbox || false,
         isActive: page.properties.Active?.checkbox !== false,
         createdAt: new Date(page.created_time),
@@ -257,6 +313,17 @@ export class SimpleNotionStorage implements IStorage {
       console.error("Error fetching roles:", error);
       return [];
     }
+  }
+
+  private generateIdFromNotionId(notionId: string): number {
+    // Generate consistent numeric ID from Notion ID
+    let hash = 0;
+    for (let i = 0; i < notionId.length; i++) {
+      const char = notionId.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32-bit integer
+    }
+    return Math.abs(hash);
   }
 
   async getRole(id: number): Promise<Role | undefined> {
