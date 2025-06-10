@@ -217,16 +217,12 @@ export class SimpleNotionStorage implements IStorage {
     const db = await findDatabaseByTitle("Roles");
     if (!db) throw new Error("Roles database not found");
 
-    // Get the circle's Notion page ID
-    const circlesDb = await findDatabaseByTitle("Circles");
-    if (!circlesDb) throw new Error("Circles database not found");
+    // Ensure circles are loaded to populate the mapping
+    await this.getCirclesByOrganization(1);
     
-    const circlesResponse = await notion.databases.query({ database_id: circlesDb.id });
-    const targetCircle = circlesResponse.results.find((circle: any) => 
-      this.generateIdFromNotionId(circle.id) === role.circleId
-    );
-
-    if (!targetCircle) throw new Error(`Circle with ID ${role.circleId} not found`);
+    // Get the Notion page ID for this circle
+    const circleNotionId = this.circleNotionIdMap.get(role.circleId);
+    if (!circleNotionId) throw new Error(`Circle with ID ${role.circleId} not found`);
 
     // Create role in Notion
     const page = await notion.pages.create({
@@ -235,7 +231,7 @@ export class SimpleNotionStorage implements IStorage {
         Name: { title: [{ text: { content: role.name } }] },
         Purpose: { rich_text: [{ text: { content: role.purpose || "" } }] },
         Domain: { rich_text: [{ text: { content: role.domain || "" } }] },
-        Circle: { relation: [{ id: targetCircle.id }] },
+        Circle: { relation: [{ id: circleNotionId }] },
         CoreRole: { checkbox: role.isCore || false },
         Active: { checkbox: true }
       }
@@ -277,15 +273,13 @@ export class SimpleNotionStorage implements IStorage {
     }
 
     try {
-      // Get all circles to match circle relations
-      const circlesDb = await findDatabaseByTitle("Circles");
-      const circlesResponse = await notion.databases.query({ database_id: circlesDb!.id });
-      const targetCircle = circlesResponse.results.find((circle: any) => 
-        this.generateIdFromNotionId(circle.id) === circleId
-      );
-
-      if (!targetCircle) {
-        console.log(`No circle found with ID ${circleId}`);
+      // Ensure circles are loaded to populate the mapping
+      await this.getCirclesByOrganization(1);
+      
+      // Get the Notion page ID for this circle
+      const circleNotionId = this.circleNotionIdMap.get(circleId);
+      if (!circleNotionId) {
+        console.log(`No circle mapping found for ID ${circleId}`);
         return [];
       }
 
@@ -293,10 +287,10 @@ export class SimpleNotionStorage implements IStorage {
       const response = await notion.databases.query({ database_id: db.id });
       const filteredRoles = response.results.filter((page: any) => {
         const circleRelations = page.properties.Circle?.relation || [];
-        return circleRelations.some((rel: any) => rel.id === targetCircle.id);
+        return circleRelations.some((rel: any) => rel.id === circleNotionId);
       });
 
-      return filteredRoles.map((page: any) => ({
+      return filteredRoles.map((page: any, index) => ({
         id: this.generateIdFromNotionId(page.id),
         name: page.properties.Name?.title?.[0]?.plain_text || "Untitled Role",
         purpose: page.properties.Purpose?.rich_text?.[0]?.plain_text || null,
