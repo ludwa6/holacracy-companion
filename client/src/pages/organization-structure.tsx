@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { NewCircleDialog } from "@/components/dialogs/new-circle-dialog";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   Building,
   Users,
@@ -13,51 +14,51 @@ import {
   Plus,
   Target,
   FileText,
+  Loader2,
 } from "lucide-react";
 
 export default function OrganizationStructure() {
   const [isNewCircleOpen, setIsNewCircleOpen] = useState(false);
 
-  // Mock data - in real app this would come from API
-  const mockCircles = [
-    {
-      id: 1,
-      name: "General Company Circle",
-      purpose: "To steward the overall purpose and strategy of the organization",
-      domain: "Overall strategy, brand, culture, major partnerships",
-      leadLink: "John Smith",
-      roleCount: 4,
-      subCircles: [
-        {
-          id: 2,
-          name: "Marketing Circle",
-          purpose: "To attract and engage customers through effective marketing",
-          domain: "Brand messaging, customer acquisition, content creation",
-          leadLink: "Sarah Chen",
-          roleCount: 6,
-          hasOpenTensions: true,
-        },
-        {
-          id: 3,
-          name: "Operations Circle",
-          purpose: "To ensure efficient daily operations and customer delivery",
-          domain: "Service delivery, customer support, operational processes",
-          leadLink: "Mike Rodriguez",
-          roleCount: 8,
-          hasOpenTensions: false,
-        },
-        {
-          id: 4,
-          name: "Technology Circle",
-          purpose: "To develop and maintain technology solutions",
-          domain: "Software development, infrastructure, technical architecture",
-          leadLink: "Emma Wilson",
-          roleCount: 5,
-          hasOpenTensions: false,
-        },
-      ],
-    },
-  ];
+  // Fetch circles from Notion
+  const { data: circles = [], isLoading: circlesLoading } = useQuery({
+    queryKey: ["/api/organizations/1/circles"],
+  });
+
+  // Fetch roles to count roles per circle
+  const { data: allRoles = [] } = useQuery({
+    queryKey: ["/api/organizations/1/roles"],
+  });
+
+  // Fetch tensions to check for open tensions per circle
+  const { data: allTensions = [] } = useQuery({
+    queryKey: ["/api/organizations/1/tensions"],
+  });
+
+  // Transform data for display
+  const transformedCircles = circles.map((circle: any) => {
+    const roleCount = allRoles.filter((role: any) => role.circleId === circle.id).length;
+    const hasOpenTensions = allTensions.some((tension: any) => 
+      tension.circleId === circle.id && tension.status === "Open"
+    );
+    
+    const subCircles = circles.filter((c: any) => c.parentCircleId === circle.id).map((subCircle: any) => ({
+      ...subCircle,
+      roleCount: allRoles.filter((role: any) => role.circleId === subCircle.id).length,
+      hasOpenTensions: allTensions.some((tension: any) => 
+        tension.circleId === subCircle.id && tension.status === "Open"
+      ),
+      leadLink: "Not assigned",
+    }));
+
+    return {
+      ...circle,
+      roleCount,
+      hasOpenTensions,
+      leadLink: "Not assigned",
+      subCircles,
+    };
+  }).filter((circle: any) => !circle.parentCircleId); // Only root circles
 
   return (
     <>
@@ -71,8 +72,14 @@ export default function OrganizationStructure() {
       />
 
       <div className="flex-1 overflow-auto p-6">
-        <div className="space-y-6">
-          {mockCircles.map((circle) => (
+        {circlesLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-gray-500" />
+            <span className="ml-2 text-gray-500">Loading circles from Notion...</span>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {transformedCircles.map((circle: any) => (
             <div key={circle.id} className="space-y-4">
               {/* Main Circle */}
               <Card className="border-2 border-primary/20">
@@ -207,7 +214,8 @@ export default function OrganizationStructure() {
               </div>
             </div>
           ))}
-        </div>
+          </div>
+        )}
       </div>
 
       <NewCircleDialog
