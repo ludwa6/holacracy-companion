@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(248, 44%, 98%);
+  --foreground: hsl(0, 0%, 9%);
+  --muted: hsl(248, 100%, 99%);
+  --muted-foreground: hsl(0, 0%, 45%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(0, 0%, 9%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(0, 0%, 9%);
+  --border: hsl(248, 20%, 88%);
+  --input: hsl(248, 20%, 88%);
+  --primary: hsl(207, 90%, 54%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(248, 100%, 99%);
+  --secondary-foreground: hsl(0, 0%, 15%);
+  --accent: hsl(248, 100%, 99%);
+  --accent-foreground: hsl(0, 0%, 15%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(207, 90%, 54%);
+  --radius: 0.75rem;
+  
+  /* Custom colors matching the design */
+  --success: hsl(160, 84%, 39%);
+  --warning: hsl(25, 95%, 53%);
+  --error: hsl(0, 84%, 60%);
+  --surface: hsl(0, 0%, 100%);
+  --background-app: hsl(248, 44%, 98%);
+  --secondary-app: hsl(216, 12%, 42%);
+}
+
+.dark {
+  --background: hsl(248, 15%, 6%);
+  --foreground: hsl(0, 0%, 98%);
+  --muted: hsl(248, 15%, 12%);
+  --muted-foreground: hsl(0, 0%, 64%);
+  --popover: hsl(248, 15%, 6%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --card: hsl(248, 15%, 6%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --border: hsl(248, 15%, 20%);
+  --input: hsl(248, 15%, 20%);
+  --primary: hsl(207, 90%, 54%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(248, 15%, 12%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(248, 15%, 12%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62%, 30%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(207, 90%, 54%);
+  
+  --success: hsl(160, 84%, 39%);
+  --warning: hsl(25, 95%, 53%);
+  --error: hsl(0, 84%, 60%);
+  --surface: hsl(248, 15%, 9%);
+  --background-app: hsl(248, 15%, 6%);
+  --secondary-app: hsl(216, 12%, 42%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased;
+    background-color: var(--background-app);
+    color: var(--foreground);
+  }
+}
+
+@layer utilities {
+  .text-success {
+    color: var(--success);
+  }
+  
+  .text-warning {
+    color: var(--warning);
+  }
+  
+  .text-error {
+    color: var(--error);
+  }
+  
+  .bg-success {
+    background-color: var(--success);
+  }
+  
+  .bg-warning {
+    background-color: var(--warning);
+  }
+  
+  .bg-error {
+    background-color: var(--error);
+  }
+  
+  .bg-surface {
+    background-color: var(--surface);
+  }
+  
+  .bg-secondary-app {
+    background-color: var(--secondary-app);
+  }
+  
+  .border-success {
+    border-color: var(--success);
+  }
+  
+  .border-warning {
+    border-color: var(--warning);
+  }
+  
+  .border-error {
+    border-color: var(--error);
+  }
+}

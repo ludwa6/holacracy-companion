@@ -1,0 +1,544 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import {
+  insertOrganizationSchema,
+  insertCircleSchema,
+  insertRoleSchema,
+  insertTensionSchema,
+  insertMeetingSchema,
+  insertPolicySchema,
+} from "@shared/schema";
+import { z } from "zod";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Organization routes
+  app.post("/api/organizations", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const organizationData = insertOrganizationSchema.parse({
+        ...req.body,
+        ownerId: userId,
+      });
+      
+      const organization = await storage.createOrganization(organizationData);
+      res.json(organization);
+    } catch (error) {
+      console.error("Error creating organization:", error);
+      res.status(400).json({ message: "Failed to create organization" });
+    }
+  });
+
+  app.get("/api/organizations", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const organizations = await storage.getUserOrganizations(userId);
+      res.json(organizations);
+    } catch (error) {
+      console.error("Error fetching organizations:", error);
+      res.status(500).json({ message: "Failed to fetch organizations" });
+    }
+  });
+
+  app.get("/api/organizations/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const organizationId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      
+      // Check if user is member of the organization
+      const isMember = await storage.isOrganizationMember(organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const organization = await storage.getOrganization(organizationId);
+      if (!organization) {
+        return res.status(404).json({ message: "Organization not found" });
+      }
+      
+      res.json(organization);
+    } catch (error) {
+      console.error("Error fetching organization:", error);
+      res.status(500).json({ message: "Failed to fetch organization" });
+    }
+  });
+
+  // Dashboard stats
+  app.get("/api/organizations/:id/stats", isAuthenticated, async (req: any, res) => {
+    try {
+      const organizationId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      
+      const isMember = await storage.isOrganizationMember(organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const stats = await storage.getDashboardStats(organizationId);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching dashboard stats:", error);
+      res.status(500).json({ message: "Failed to fetch dashboard stats" });
+    }
+  });
+
+  // Circle routes
+  app.post("/api/circles", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const circleData = insertCircleSchema.parse(req.body);
+      
+      // Check if user is member of the organization
+      const isMember = await storage.isOrganizationMember(circleData.organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const circle = await storage.createCircle(circleData);
+      res.json(circle);
+    } catch (error) {
+      console.error("Error creating circle:", error);
+      res.status(400).json({ message: "Failed to create circle" });
+    }
+  });
+
+  app.get("/api/organizations/:orgId/circles", isAuthenticated, async (req: any, res) => {
+    try {
+      const organizationId = parseInt(req.params.orgId);
+      const userId = req.user.claims.sub;
+      
+      const isMember = await storage.isOrganizationMember(organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const circles = await storage.getCirclesByOrganization(organizationId);
+      res.json(circles);
+    } catch (error) {
+      console.error("Error fetching circles:", error);
+      res.status(500).json({ message: "Failed to fetch circles" });
+    }
+  });
+
+  app.get("/api/circles/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const circleId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      
+      const circle = await storage.getCircle(circleId);
+      if (!circle) {
+        return res.status(404).json({ message: "Circle not found" });
+      }
+      
+      const isMember = await storage.isOrganizationMember(circle.organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      res.json(circle);
+    } catch (error) {
+      console.error("Error fetching circle:", error);
+      res.status(500).json({ message: "Failed to fetch circle" });
+    }
+  });
+
+  app.put("/api/circles/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const circleId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const updates = insertCircleSchema.partial().parse(req.body);
+      
+      const circle = await storage.getCircle(circleId);
+      if (!circle) {
+        return res.status(404).json({ message: "Circle not found" });
+      }
+      
+      const isMember = await storage.isOrganizationMember(circle.organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const updatedCircle = await storage.updateCircle(circleId, updates);
+      res.json(updatedCircle);
+    } catch (error) {
+      console.error("Error updating circle:", error);
+      res.status(400).json({ message: "Failed to update circle" });
+    }
+  });
+
+  app.delete("/api/circles/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const circleId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      
+      const circle = await storage.getCircle(circleId);
+      if (!circle) {
+        return res.status(404).json({ message: "Circle not found" });
+      }
+      
+      const isMember = await storage.isOrganizationMember(circle.organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      await storage.deleteCircle(circleId);
+      res.json({ message: "Circle deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting circle:", error);
+      res.status(500).json({ message: "Failed to delete circle" });
+    }
+  });
+
+  // Role routes
+  app.post("/api/roles", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const roleData = insertRoleSchema.parse(req.body);
+      
+      const circle = await storage.getCircle(roleData.circleId);
+      if (!circle) {
+        return res.status(404).json({ message: "Circle not found" });
+      }
+      
+      const isMember = await storage.isOrganizationMember(circle.organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const role = await storage.createRole(roleData);
+      res.json(role);
+    } catch (error) {
+      console.error("Error creating role:", error);
+      res.status(400).json({ message: "Failed to create role" });
+    }
+  });
+
+  app.get("/api/circles/:circleId/roles", isAuthenticated, async (req: any, res) => {
+    try {
+      const circleId = parseInt(req.params.circleId);
+      const userId = req.user.claims.sub;
+      
+      const circle = await storage.getCircle(circleId);
+      if (!circle) {
+        return res.status(404).json({ message: "Circle not found" });
+      }
+      
+      const isMember = await storage.isOrganizationMember(circle.organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const roles = await storage.getRolesByCircle(circleId);
+      res.json(roles);
+    } catch (error) {
+      console.error("Error fetching roles:", error);
+      res.status(500).json({ message: "Failed to fetch roles" });
+    }
+  });
+
+  app.get("/api/organizations/:orgId/roles/user", isAuthenticated, async (req: any, res) => {
+    try {
+      const organizationId = parseInt(req.params.orgId);
+      const userId = req.user.claims.sub;
+      
+      const isMember = await storage.isOrganizationMember(organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const roles = await storage.getUserRoles(userId, organizationId);
+      res.json(roles);
+    } catch (error) {
+      console.error("Error fetching user roles:", error);
+      res.status(500).json({ message: "Failed to fetch user roles" });
+    }
+  });
+
+  app.put("/api/roles/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const roleId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const updates = insertRoleSchema.partial().parse(req.body);
+      
+      const role = await storage.getRole(roleId);
+      if (!role) {
+        return res.status(404).json({ message: "Role not found" });
+      }
+      
+      const circle = await storage.getCircle(role.circleId);
+      if (!circle) {
+        return res.status(404).json({ message: "Circle not found" });
+      }
+      
+      const isMember = await storage.isOrganizationMember(circle.organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const updatedRole = await storage.updateRole(roleId, updates);
+      res.json(updatedRole);
+    } catch (error) {
+      console.error("Error updating role:", error);
+      res.status(400).json({ message: "Failed to update role" });
+    }
+  });
+
+  app.delete("/api/roles/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const roleId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      
+      const role = await storage.getRole(roleId);
+      if (!role) {
+        return res.status(404).json({ message: "Role not found" });
+      }
+      
+      const circle = await storage.getCircle(role.circleId);
+      if (!circle) {
+        return res.status(404).json({ message: "Circle not found" });
+      }
+      
+      const isMember = await storage.isOrganizationMember(circle.organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      await storage.deleteRole(roleId);
+      res.json({ message: "Role deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting role:", error);
+      res.status(500).json({ message: "Failed to delete role" });
+    }
+  });
+
+  // Tension routes
+  app.post("/api/tensions", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const tensionData = insertTensionSchema.parse({
+        ...req.body,
+        raisedByUserId: userId,
+      });
+      
+      const circle = await storage.getCircle(tensionData.circleId);
+      if (!circle) {
+        return res.status(404).json({ message: "Circle not found" });
+      }
+      
+      const isMember = await storage.isOrganizationMember(circle.organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const tension = await storage.createTension(tensionData);
+      res.json(tension);
+    } catch (error) {
+      console.error("Error creating tension:", error);
+      res.status(400).json({ message: "Failed to create tension" });
+    }
+  });
+
+  app.get("/api/organizations/:orgId/tensions", isAuthenticated, async (req: any, res) => {
+    try {
+      const organizationId = parseInt(req.params.orgId);
+      const userId = req.user.claims.sub;
+      
+      const isMember = await storage.isOrganizationMember(organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const tensions = await storage.getTensionsByOrganization(organizationId);
+      res.json(tensions);
+    } catch (error) {
+      console.error("Error fetching tensions:", error);
+      res.status(500).json({ message: "Failed to fetch tensions" });
+    }
+  });
+
+  app.get("/api/circles/:circleId/tensions", isAuthenticated, async (req: any, res) => {
+    try {
+      const circleId = parseInt(req.params.circleId);
+      const userId = req.user.claims.sub;
+      
+      const circle = await storage.getCircle(circleId);
+      if (!circle) {
+        return res.status(404).json({ message: "Circle not found" });
+      }
+      
+      const isMember = await storage.isOrganizationMember(circle.organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const tensions = await storage.getTensionsByCircle(circleId);
+      res.json(tensions);
+    } catch (error) {
+      console.error("Error fetching tensions:", error);
+      res.status(500).json({ message: "Failed to fetch tensions" });
+    }
+  });
+
+  app.put("/api/tensions/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const tensionId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      const updates = insertTensionSchema.partial().parse(req.body);
+      
+      const tension = await storage.getTension(tensionId);
+      if (!tension) {
+        return res.status(404).json({ message: "Tension not found" });
+      }
+      
+      const circle = await storage.getCircle(tension.circleId);
+      if (!circle) {
+        return res.status(404).json({ message: "Circle not found" });
+      }
+      
+      const isMember = await storage.isOrganizationMember(circle.organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const updatedTension = await storage.updateTension(tensionId, updates);
+      res.json(updatedTension);
+    } catch (error) {
+      console.error("Error updating tension:", error);
+      res.status(400).json({ message: "Failed to update tension" });
+    }
+  });
+
+  app.delete("/api/tensions/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const tensionId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      
+      const tension = await storage.getTension(tensionId);
+      if (!tension) {
+        return res.status(404).json({ message: "Tension not found" });
+      }
+      
+      const circle = await storage.getCircle(tension.circleId);
+      if (!circle) {
+        return res.status(404).json({ message: "Circle not found" });
+      }
+      
+      const isMember = await storage.isOrganizationMember(circle.organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      await storage.deleteTension(tensionId);
+      res.json({ message: "Tension deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting tension:", error);
+      res.status(500).json({ message: "Failed to delete tension" });
+    }
+  });
+
+  // Meeting routes
+  app.post("/api/meetings", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const meetingData = insertMeetingSchema.parse(req.body);
+      
+      const circle = await storage.getCircle(meetingData.circleId);
+      if (!circle) {
+        return res.status(404).json({ message: "Circle not found" });
+      }
+      
+      const isMember = await storage.isOrganizationMember(circle.organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const meeting = await storage.createMeeting(meetingData);
+      res.json(meeting);
+    } catch (error) {
+      console.error("Error creating meeting:", error);
+      res.status(400).json({ message: "Failed to create meeting" });
+    }
+  });
+
+  app.get("/api/organizations/:orgId/meetings", isAuthenticated, async (req: any, res) => {
+    try {
+      const organizationId = parseInt(req.params.orgId);
+      const userId = req.user.claims.sub;
+      
+      const isMember = await storage.isOrganizationMember(organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const meetings = await storage.getMeetingsByOrganization(organizationId);
+      res.json(meetings);
+    } catch (error) {
+      console.error("Error fetching meetings:", error);
+      res.status(500).json({ message: "Failed to fetch meetings" });
+    }
+  });
+
+  // Policy routes
+  app.post("/api/policies", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const policyData = insertPolicySchema.parse({
+        ...req.body,
+        createdByUserId: userId,
+      });
+      
+      const circle = await storage.getCircle(policyData.circleId);
+      if (!circle) {
+        return res.status(404).json({ message: "Circle not found" });
+      }
+      
+      const isMember = await storage.isOrganizationMember(circle.organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const policy = await storage.createPolicy(policyData);
+      res.json(policy);
+    } catch (error) {
+      console.error("Error creating policy:", error);
+      res.status(400).json({ message: "Failed to create policy" });
+    }
+  });
+
+  app.get("/api/organizations/:orgId/policies", isAuthenticated, async (req: any, res) => {
+    try {
+      const organizationId = parseInt(req.params.orgId);
+      const userId = req.user.claims.sub;
+      
+      const isMember = await storage.isOrganizationMember(organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const policies = await storage.getPoliciesByOrganization(organizationId);
+      res.json(policies);
+    } catch (error) {
+      console.error("Error fetching policies:", error);
+      res.status(500).json({ message: "Failed to fetch policies" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

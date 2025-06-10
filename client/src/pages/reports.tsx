@@ -1,0 +1,384 @@
+import { useQuery } from "@tanstack/react-query";
+import Header from "@/components/layout/header";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  LineChart,
+  Line,
+} from "recharts";
+import {
+  Download,
+  BarChart3,
+  TrendingUp,
+  Users,
+  Building,
+  AlertTriangle,
+  Calendar,
+  FileText,
+} from "lucide-react";
+
+export default function Reports() {
+  // Query data for reports - using mock organization ID 1 for now
+  const { data: stats = {}, isLoading: statsLoading } = useQuery({
+    queryKey: ["/api/organizations/1/stats"],
+    enabled: true,
+  });
+
+  const { data: circles = [] } = useQuery({
+    queryKey: ["/api/organizations/1/circles"],
+    enabled: true,
+  });
+
+  const { data: tensions = [] } = useQuery({
+    queryKey: ["/api/organizations/1/tensions"],
+    enabled: true,
+  });
+
+  const { data: meetings = [] } = useQuery({
+    queryKey: ["/api/organizations/1/meetings"],
+    enabled: true,
+  });
+
+  // Mock data for charts when real data is not available
+  const circleActivityData = circles.length > 0 ? circles.map((circle: any) => ({
+    name: circle.name,
+    roles: Math.floor(Math.random() * 10) + 1,
+    tensions: Math.floor(Math.random() * 5) + 1,
+    meetings: Math.floor(Math.random() * 3) + 1,
+  })) : [
+    { name: "No Data", roles: 0, tensions: 0, meetings: 0 }
+  ];
+
+  const tensionStatusData = tensions.length > 0 ? [
+    { name: "Open", value: tensions.filter((t: any) => t.status === "open").length, color: "#ef4444" },
+    { name: "Processing", value: tensions.filter((t: any) => t.status === "processing").length, color: "#f59e0b" },
+    { name: "Resolved", value: tensions.filter((t: any) => t.status === "resolved").length, color: "#10b981" },
+    { name: "Closed", value: tensions.filter((t: any) => t.status === "closed").length, color: "#6b7280" },
+  ].filter(item => item.value > 0) : [
+    { name: "No Data", value: 1, color: "#e5e7eb" }
+  ];
+
+  const monthlyTrendData = [
+    { month: "Jan", tensions: 12, meetings: 8, policies: 3 },
+    { month: "Feb", tensions: 15, meetings: 10, policies: 2 },
+    { month: "Mar", tensions: 18, meetings: 12, policies: 4 },
+    { month: "Apr", tensions: 14, meetings: 9, policies: 1 },
+    { month: "May", tensions: 20, meetings: 15, policies: 5 },
+    { month: "Jun", tensions: 16, meetings: 11, policies: 2 },
+  ];
+
+  const organizationHealth = {
+    governance: 85,
+    roleClarity: 78,
+    tensionResolution: 92,
+    meetingEffectiveness: 88,
+  };
+
+  const handleExportReport = (type: string) => {
+    console.log(`Exporting ${type} report...`);
+    // In a real implementation, this would generate and download a report
+  };
+
+  if (statsLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <Header
+        title="Reports"
+        subtitle="Analyze organizational health and governance metrics"
+        onSearch={(query) => console.log("Search:", query)}
+        searchPlaceholder="Search reports..."
+      />
+
+      <div className="flex-1 overflow-auto p-6">
+        {/* Export Controls */}
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center space-x-2">
+              <Download className="h-5 w-5" />
+              <span>Export Reports</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <Button
+                variant="outline"
+                onClick={() => handleExportReport("governance")}
+                className="flex items-center space-x-2"
+              >
+                <FileText className="h-4 w-4" />
+                <span>Governance Report</span>
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => handleExportReport("roles")}
+                className="flex items-center space-x-2"
+              >
+                <Users className="h-4 w-4" />
+                <span>Roles Report</span>
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => handleExportReport("tensions")}
+                className="flex items-center space-x-2"
+              >
+                <AlertTriangle className="h-4 w-4" />
+                <span>Tensions Report</span>
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => handleExportReport("meetings")}
+                className="flex items-center space-x-2"
+              >
+                <Calendar className="h-4 w-4" />
+                <span>Meetings Report</span>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Key Metrics */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                  <Building className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold">{circles.length}</p>
+                  <p className="text-sm text-gray-500">Active Circles</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                  <Users className="h-5 w-5 text-green-600" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold">47</p>
+                  <p className="text-sm text-gray-500">Defined Roles</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                  <AlertTriangle className="h-5 w-5 text-orange-600" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold">{tensions.length}</p>
+                  <p className="text-sm text-gray-500">Total Tensions</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                  <Calendar className="h-5 w-5 text-blue-600" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold">{meetings.length}</p>
+                  <p className="text-sm text-gray-500">Total Meetings</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Charts Row 1 */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          {/* Circle Activity */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Circle Activity Overview</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                <BarChart data={circleActivityData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip />
+                  <Bar dataKey="roles" fill="#3b82f6" name="Roles" />
+                  <Bar dataKey="tensions" fill="#f59e0b" name="Tensions" />
+                  <Bar dataKey="meetings" fill="#10b981" name="Meetings" />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          {/* Tension Status Distribution */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Tension Status Distribution</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                <PieChart>
+                  <Pie
+                    data={tensionStatusData}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                    outerRadius={80}
+                    fill="#8884d8"
+                    dataKey="value"
+                  >
+                    {tensionStatusData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Charts Row 2 */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          {/* Monthly Trends */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Monthly Governance Trends</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                <LineChart data={monthlyTrendData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="month" />
+                  <YAxis />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="tensions" stroke="#f59e0b" name="Tensions" />
+                  <Line type="monotone" dataKey="meetings" stroke="#10b981" name="Meetings" />
+                  <Line type="monotone" dataKey="policies" stroke="#3b82f6" name="Policies" />
+                </LineChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          {/* Organization Health */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Organization Health Metrics</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <div className="flex justify-between text-sm mb-1">
+                  <span>Governance Clarity</span>
+                  <span>{organizationHealth.governance}%</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    className="bg-green-600 h-2 rounded-full"
+                    style={{ width: `${organizationHealth.governance}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between text-sm mb-1">
+                  <span>Role Clarity</span>
+                  <span>{organizationHealth.roleClarity}%</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    className="bg-blue-600 h-2 rounded-full"
+                    style={{ width: `${organizationHealth.roleClarity}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between text-sm mb-1">
+                  <span>Tension Resolution</span>
+                  <span>{organizationHealth.tensionResolution}%</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    className="bg-green-600 h-2 rounded-full"
+                    style={{ width: `${organizationHealth.tensionResolution}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between text-sm mb-1">
+                  <span>Meeting Effectiveness</span>
+                  <span>{organizationHealth.meetingEffectiveness}%</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    className="bg-green-600 h-2 rounded-full"
+                    style={{ width: `${organizationHealth.meetingEffectiveness}%` }}
+                  ></div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Recent Activity Summary */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Governance Activity Summary</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="text-center">
+                <div className="text-3xl font-bold text-green-600 mb-2">92%</div>
+                <p className="text-sm text-gray-600">Tension Resolution Rate</p>
+                <p className="text-xs text-gray-500 mt-1">Last 30 days</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-blue-600 mb-2">3.2</div>
+                <p className="text-sm text-gray-600">Avg. Meeting Duration (hours)</p>
+                <p className="text-xs text-gray-500 mt-1">Governance meetings</p>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-orange-600 mb-2">7</div>
+                <p className="text-sm text-gray-600">New Policies This Month</p>
+                <p className="text-xs text-gray-500 mt-1">Across all circles</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </>
+  );
+}
