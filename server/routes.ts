@@ -252,6 +252,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all roles across all circles in an organization
+  app.get("/api/organizations/:id/roles", isAuthenticated, async (req: any, res) => {
+    try {
+      const organizationId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+      
+      console.log(`[ROLES DEBUG] User ${userId} requesting roles for org ${organizationId}`);
+      
+      const isMember = await storage.isOrganizationMember(organizationId, userId);
+      console.log(`[ROLES DEBUG] Is member check result: ${isMember}`);
+      
+      if (!isMember) {
+        console.log(`[ROLES DEBUG] Access denied for user ${userId} to org ${organizationId}`);
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      // Get all circles for this organization
+      const circles = await storage.getCirclesByOrganization(organizationId);
+      console.log(`[ROLES DEBUG] Found ${circles.length} circles`);
+      
+      // Get roles for each circle and flatten the results
+      const allRoles = [];
+      for (const circle of circles) {
+        const circleRoles = await storage.getRolesByCircle(circle.id);
+        console.log(`[ROLES DEBUG] Circle ${circle.id} has ${circleRoles.length} roles`);
+        allRoles.push(...circleRoles);
+      }
+      
+      console.log(`[ROLES DEBUG] Total roles found: ${allRoles.length}`);
+      res.json(allRoles);
+    } catch (error) {
+      console.error("Error fetching organization roles:", error);
+      res.status(500).json({ message: "Failed to fetch organization roles" });
+    }
+  });
+
   app.get("/api/organizations/:orgId/roles/user", isAuthenticated, async (req: any, res) => {
     try {
       const organizationId = parseInt(req.params.orgId);
