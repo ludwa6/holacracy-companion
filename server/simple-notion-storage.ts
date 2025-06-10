@@ -83,8 +83,41 @@ export class SimpleNotionStorage implements IStorage {
 
   // Circle operations
   async createCircle(circle: InsertCircle): Promise<Circle> {
+    const db = await findDatabaseByTitle("Circles");
+    if (!db) throw new Error("Circles database not found");
+
+    // Find organization for relation
+    const orgDb = await findDatabaseByTitle("Organizations");
+    const orgResponse = await notion.databases.query({ database_id: orgDb!.id });
+    const orgPage = orgResponse.results[0]; // Use first org
+
+    // Handle parent circle relation
+    let parentRelation: any[] = [];
+    if (circle.parentCircleId) {
+      const circlesResponse = await notion.databases.query({ database_id: db.id });
+      const parentCircle = circlesResponse.results.find((p: any) => {
+        const idValue = p.properties.ID?.unique_id?.number;
+        return idValue && parseInt(idValue.toString()) === circle.parentCircleId;
+      });
+      if (parentCircle) {
+        parentRelation = [{ id: parentCircle.id }];
+      }
+    }
+
+    const page = await notion.pages.create({
+      parent: { database_id: db.id },
+      properties: {
+        Name: { title: [{ text: { content: circle.name } }] },
+        Purpose: { rich_text: [{ text: { content: circle.purpose || "" } }] },
+        Domain: { rich_text: [{ text: { content: circle.domain || "" } }] },
+        Organization: { relation: [{ id: orgPage.id }] },
+        ParentCircle: { relation: parentRelation },
+        Active: { checkbox: true }
+      }
+    });
+
     return {
-      id: Date.now(),
+      id: Date.now(), // Generate a unique ID
       name: circle.name,
       purpose: circle.purpose || null,
       domain: circle.domain || null,
