@@ -25,7 +25,8 @@ async function setupNotionDatabases() {
         }
     });
 
-    // Circles Database
+    // Circles Database (without self-reference initially)
+    const organizationsDb = await findDatabaseByTitle("Organizations");
     await createDatabaseIfNotExists("Circles", {
         Name: {
             title: {}
@@ -41,12 +42,7 @@ async function setupNotionDatabases() {
         },
         Organization: {
             relation: {
-                database_id: (await findDatabaseByTitle("Organizations"))?.id
-            }
-        },
-        ParentCircle: {
-            relation: {
-                database_id: "", // Self-reference, will be updated after creation
+                database_id: organizationsDb?.id,
                 single_property: {}
             }
         },
@@ -58,7 +54,7 @@ async function setupNotionDatabases() {
         }
     });
 
-    // Update ParentCircle relation to reference Circles database
+    // Update Circles database to add ParentCircle self-reference
     const circlesDb = await findDatabaseByTitle("Circles");
     if (circlesDb) {
         await notion.databases.update({
@@ -102,7 +98,8 @@ async function setupNotionDatabases() {
         },
         Circle: {
             relation: {
-                database_id: circlesDb?.id
+                database_id: circlesDb?.id,
+                single_property: {}
             }
         },
         AssignedUser: {
@@ -148,7 +145,8 @@ async function setupNotionDatabases() {
         },
         Circle: {
             relation: {
-                database_id: circlesDb?.id
+                database_id: circlesDb?.id,
+                single_property: {}
             }
         },
         RaisedBy: {
@@ -169,7 +167,8 @@ async function setupNotionDatabases() {
         },
         Circle: {
             relation: {
-                database_id: circlesDb?.id
+                database_id: circlesDb?.id,
+                single_property: {}
             }
         },
         ScheduledAt: {
@@ -218,7 +217,8 @@ async function setupNotionDatabases() {
         },
         Circle: {
             relation: {
-                database_id: circlesDb?.id
+                database_id: circlesDb?.id,
+                single_property: {}
             }
         },
         Active: {
