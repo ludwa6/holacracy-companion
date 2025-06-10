@@ -1,0 +1,515 @@
+import { notion, findDatabaseByTitle } from "./notion";
+import type {
+  User,
+  UpsertUser,
+  Organization,
+  InsertOrganization,
+  Circle,
+  InsertCircle,
+  Role,
+  InsertRole,
+  Tension,
+  InsertTension,
+  Meeting,
+  InsertMeeting,
+  Policy,
+  InsertPolicy,
+  OrganizationMember,
+} from "@shared/schema";
+import type { IStorage } from "./storage";
+
+export class SimpleNotionStorage implements IStorage {
+  // User operations - simplified for Replit Auth
+  async getUser(id: string): Promise<User | undefined> {
+    return {
+      id,
+      email: `user-${id}@replit.dev`,
+      firstName: "User",
+      lastName: id.slice(-4),
+      profileImageUrl: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    return {
+      id: userData.id,
+      email: userData.email || `user-${userData.id}@replit.dev`,
+      firstName: userData.firstName || "User",
+      lastName: userData.lastName || userData.id.slice(-4),
+      profileImageUrl: userData.profileImageUrl || null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+  }
+
+  // Organization operations
+  async createOrganization(organization: InsertOrganization): Promise<Organization> {
+    return {
+      id: 1,
+      name: organization.name,
+      description: organization.description || null,
+      ownerId: organization.ownerId,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+  }
+
+  async getUserOrganizations(userId: string): Promise<Organization[]> {
+    return [{
+      id: 1,
+      name: "Sample Organization",
+      description: "A sample organization for HolaFlow demonstration",
+      ownerId: userId,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }];
+  }
+
+  async getOrganization(id: number): Promise<Organization | undefined> {
+    if (id === 1) {
+      return {
+        id: 1,
+        name: "Sample Organization",
+        description: "A sample organization for HolaFlow demonstration",
+        ownerId: "sample-user",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+    }
+    return undefined;
+  }
+
+  // Circle operations
+  async createCircle(circle: InsertCircle): Promise<Circle> {
+    return {
+      id: Date.now(),
+      name: circle.name,
+      purpose: circle.purpose || null,
+      domain: circle.domain || null,
+      organizationId: circle.organizationId,
+      parentCircleId: circle.parentCircleId || null,
+      leadLinkUserId: circle.leadLinkUserId || null,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+  }
+
+  async getCirclesByOrganization(organizationId: number): Promise<Circle[]> {
+    const db = await findDatabaseByTitle("Circles");
+    if (!db) {
+      return [
+        {
+          id: 1,
+          name: "General Company Circle",
+          purpose: "To realize the organization's purpose and enact its strategy",
+          domain: "Overall organization strategy, structure, and policies",
+          organizationId: 1,
+          parentCircleId: null,
+          leadLinkUserId: null,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+        {
+          id: 2,
+          name: "Marketing Circle", 
+          purpose: "To attract and engage potential customers",
+          domain: "Brand messaging, customer acquisition, market research",
+          organizationId: 1,
+          parentCircleId: 1,
+          leadLinkUserId: null,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        }
+      ];
+    }
+
+    try {
+      const response = await notion.databases.query({ database_id: db.id });
+      return response.results.map((page: any, index) => ({
+        id: index + 1,
+        name: page.properties.Name?.title?.[0]?.plain_text || "Untitled Circle",
+        purpose: page.properties.Purpose?.rich_text?.[0]?.plain_text || null,
+        domain: page.properties.Domain?.rich_text?.[0]?.plain_text || null,
+        organizationId: 1,
+        parentCircleId: null,
+        leadLinkUserId: null,
+        isActive: page.properties.Active?.checkbox !== false,
+        createdAt: new Date(page.created_time),
+        updatedAt: new Date(page.last_edited_time),
+      }));
+    } catch (error) {
+      console.error("Error fetching circles:", error);
+      return [];
+    }
+  }
+
+  async getCircle(id: number): Promise<Circle | undefined> {
+    const circles = await this.getCirclesByOrganization(1);
+    return circles.find(circle => circle.id === id);
+  }
+
+  async updateCircle(id: number, updates: Partial<InsertCircle>): Promise<Circle> {
+    const circle = await this.getCircle(id);
+    if (!circle) throw new Error("Circle not found");
+    return { ...circle, ...updates, updatedAt: new Date() };
+  }
+
+  async deleteCircle(id: number): Promise<void> {
+    // Archive implementation would go here
+  }
+
+  // Role operations
+  async createRole(role: InsertRole): Promise<Role> {
+    return {
+      id: Date.now(),
+      name: role.name,
+      purpose: role.purpose || null,
+      domain: role.domain || null,
+      accountabilities: role.accountabilities || [],
+      circleId: role.circleId,
+      assignedUserId: role.assignedUserId || null,
+      isCore: role.isCore || false,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+  }
+
+  async getRolesByCircle(circleId: number): Promise<Role[]> {
+    const db = await findDatabaseByTitle("Roles");
+    if (!db) {
+      return [
+        {
+          id: 1,
+          name: "Lead Link",
+          purpose: "To hold the Circle's Purpose",
+          domain: "Role assignments within the Circle",
+          accountabilities: ["Decision Making", "Resource Management"],
+          circleId: 1,
+          assignedUserId: null,
+          isCore: true,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        }
+      ];
+    }
+
+    try {
+      const response = await notion.databases.query({ database_id: db.id });
+      return response.results.map((page: any, index) => ({
+        id: index + 1,
+        name: page.properties.Name?.title?.[0]?.plain_text || "Untitled Role",
+        purpose: page.properties.Purpose?.rich_text?.[0]?.plain_text || null,
+        domain: page.properties.Domain?.rich_text?.[0]?.plain_text || null,
+        accountabilities: page.properties.Accountabilities?.multi_select?.map((item: any) => item.name) || [],
+        circleId: circleId,
+        assignedUserId: null,
+        isCore: page.properties.CoreRole?.checkbox || false,
+        isActive: page.properties.Active?.checkbox !== false,
+        createdAt: new Date(page.created_time),
+        updatedAt: new Date(page.last_edited_time),
+      }));
+    } catch (error) {
+      console.error("Error fetching roles:", error);
+      return [];
+    }
+  }
+
+  async getRole(id: number): Promise<Role | undefined> {
+    const roles = await this.getRolesByCircle(1);
+    return roles.find(role => role.id === id);
+  }
+
+  async updateRole(id: number, updates: Partial<InsertRole>): Promise<Role> {
+    const role = await this.getRole(id);
+    if (!role) throw new Error("Role not found");
+    return { ...role, ...updates, updatedAt: new Date() };
+  }
+
+  async deleteRole(id: number): Promise<void> {
+    // Archive implementation would go here
+  }
+
+  async getUserRoles(userId: string, organizationId: number): Promise<Role[]> {
+    const allRoles = await this.getRolesByCircle(1);
+    return allRoles.filter(role => role.assignedUserId === userId);
+  }
+
+  // Tension operations
+  async createTension(tension: InsertTension): Promise<Tension> {
+    return {
+      id: Date.now(),
+      title: tension.title,
+      description: tension.description || null,
+      type: tension.type || null,
+      status: tension.status || "Open",
+      priority: tension.priority || "Medium",
+      circleId: tension.circleId,
+      raisedByUserId: tension.raisedByUserId,
+      resolvedAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+  }
+
+  async getTensionsByCircle(circleId: number): Promise<Tension[]> {
+    const db = await findDatabaseByTitle("Tensions");
+    if (!db) {
+      return [
+        {
+          id: 1,
+          title: "Need clearer product roadmap communication",
+          description: "Marketing team needs visibility into product roadmap",
+          type: "Process",
+          status: "Open",
+          priority: "High",
+          circleId: 2,
+          raisedByUserId: "sample-user",
+          resolvedAt: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        }
+      ];
+    }
+
+    try {
+      const response = await notion.databases.query({ database_id: db.id });
+      return response.results.map((page: any, index) => ({
+        id: index + 1,
+        title: page.properties.Title?.title?.[0]?.plain_text || "Untitled Tension",
+        description: page.properties.Description?.rich_text?.[0]?.plain_text || null,
+        type: "Process",
+        status: page.properties.Status?.select?.name || "Open",
+        priority: page.properties.Priority?.select?.name || "Medium",
+        circleId: circleId,
+        raisedByUserId: "sample-user",
+        resolvedAt: page.properties.ResolvedAt?.date?.start ? new Date(page.properties.ResolvedAt.date.start) : null,
+        createdAt: new Date(page.created_time),
+        updatedAt: new Date(page.last_edited_time),
+      }));
+    } catch (error) {
+      console.error("Error fetching tensions:", error);
+      return [];
+    }
+  }
+
+  async getTensionsByOrganization(organizationId: number): Promise<Tension[]> {
+    return this.getTensionsByCircle(1);
+  }
+
+  async getTension(id: number): Promise<Tension | undefined> {
+    const tensions = await this.getTensionsByCircle(1);
+    return tensions.find(tension => tension.id === id);
+  }
+
+  async updateTension(id: number, updates: Partial<InsertTension>): Promise<Tension> {
+    const tension = await this.getTension(id);
+    if (!tension) throw new Error("Tension not found");
+    return { ...tension, ...updates, updatedAt: new Date() };
+  }
+
+  async deleteTension(id: number): Promise<void> {
+    // Archive implementation would go here
+  }
+
+  // Meeting operations
+  async createMeeting(meeting: InsertMeeting): Promise<Meeting> {
+    return {
+      id: Date.now(),
+      title: meeting.title,
+      circleId: meeting.circleId,
+      scheduledAt: meeting.scheduledAt,
+      startedAt: null,
+      endedAt: null,
+      status: meeting.status || "Scheduled",
+      facilitatorUserId: meeting.facilitatorUserId || null,
+      secretaryUserId: meeting.secretaryUserId || null,
+      meetingType: meeting.meetingType || "Governance",
+      notes: meeting.notes || null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+  }
+
+  async getMeetingsByCircle(circleId: number): Promise<Meeting[]> {
+    const db = await findDatabaseByTitle("Meetings");
+    if (!db) {
+      const nextWeek = new Date();
+      nextWeek.setDate(nextWeek.getDate() + 7);
+      return [
+        {
+          id: 1,
+          title: "Marketing Circle Governance Meeting",
+          circleId: 2,
+          scheduledAt: nextWeek,
+          startedAt: null,
+          endedAt: null,
+          status: "Scheduled",
+          facilitatorUserId: null,
+          secretaryUserId: null,
+          meetingType: "Governance",
+          notes: "Quarterly governance meeting",
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        }
+      ];
+    }
+
+    try {
+      const response = await notion.databases.query({ database_id: db.id });
+      return response.results.map((page: any, index) => ({
+        id: index + 1,
+        title: page.properties.Title?.title?.[0]?.plain_text || "Untitled Meeting",
+        circleId: circleId,
+        scheduledAt: new Date(page.properties.ScheduledAt?.date?.start || page.created_time),
+        startedAt: page.properties.StartedAt?.date?.start ? new Date(page.properties.StartedAt.date.start) : null,
+        endedAt: page.properties.EndedAt?.date?.start ? new Date(page.properties.EndedAt.date.start) : null,
+        status: page.properties.Status?.select?.name || "Scheduled",
+        facilitatorUserId: null,
+        secretaryUserId: null,
+        meetingType: page.properties.Type?.select?.name || "Governance",
+        notes: page.properties.Notes?.rich_text?.[0]?.plain_text || null,
+        createdAt: new Date(page.created_time),
+        updatedAt: new Date(page.last_edited_time),
+      }));
+    } catch (error) {
+      console.error("Error fetching meetings:", error);
+      return [];
+    }
+  }
+
+  async getMeetingsByOrganization(organizationId: number): Promise<Meeting[]> {
+    return this.getMeetingsByCircle(1);
+  }
+
+  async getMeeting(id: number): Promise<Meeting | undefined> {
+    const meetings = await this.getMeetingsByCircle(1);
+    return meetings.find(meeting => meeting.id === id);
+  }
+
+  async updateMeeting(id: number, updates: Partial<InsertMeeting>): Promise<Meeting> {
+    const meeting = await this.getMeeting(id);
+    if (!meeting) throw new Error("Meeting not found");
+    return { ...meeting, ...updates, updatedAt: new Date() };
+  }
+
+  async deleteMeeting(id: number): Promise<void> {
+    // Archive implementation would go here
+  }
+
+  // Policy operations
+  async createPolicy(policy: InsertPolicy): Promise<Policy> {
+    return {
+      id: Date.now(),
+      title: policy.title,
+      content: policy.content,
+      circleId: policy.circleId,
+      createdByUserId: policy.createdByUserId,
+      isActive: true,
+      approvedAt: new Date(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+  }
+
+  async getPoliciesByCircle(circleId: number): Promise<Policy[]> {
+    const db = await findDatabaseByTitle("Policies");
+    if (!db) {
+      return [
+        {
+          id: 1,
+          title: "Marketing Content Approval Process",
+          content: "All external marketing content must be reviewed by the Marketing Manager before publication.",
+          circleId: 2,
+          createdByUserId: "sample-user",
+          isActive: true,
+          approvedAt: new Date(),
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        }
+      ];
+    }
+
+    try {
+      const response = await notion.databases.query({ database_id: db.id });
+      return response.results.map((page: any, index) => ({
+        id: index + 1,
+        title: page.properties.Title?.title?.[0]?.plain_text || "Untitled Policy",
+        content: page.properties.Content?.rich_text?.[0]?.plain_text || "",
+        circleId: circleId,
+        createdByUserId: "sample-user",
+        isActive: page.properties.Active?.checkbox !== false,
+        approvedAt: new Date(page.created_time),
+        createdAt: new Date(page.created_time),
+        updatedAt: new Date(page.last_edited_time),
+      }));
+    } catch (error) {
+      console.error("Error fetching policies:", error);
+      return [];
+    }
+  }
+
+  async getPoliciesByOrganization(organizationId: number): Promise<Policy[]> {
+    return this.getPoliciesByCircle(1);
+  }
+
+  async getPolicy(id: number): Promise<Policy | undefined> {
+    const policies = await this.getPoliciesByCircle(1);
+    return policies.find(policy => policy.id === id);
+  }
+
+  async updatePolicy(id: number, updates: Partial<InsertPolicy>): Promise<Policy> {
+    const policy = await this.getPolicy(id);
+    if (!policy) throw new Error("Policy not found");
+    return { ...policy, ...updates, updatedAt: new Date() };
+  }
+
+  async deletePolicy(id: number): Promise<void> {
+    // Archive implementation would go here
+  }
+
+  // Organization membership operations
+  async addOrganizationMember(organizationId: number, userId: string, isAdmin = false): Promise<OrganizationMember> {
+    return {
+      id: Date.now(),
+      organizationId,
+      userId,
+      isAdmin,
+      joinedAt: new Date(),
+    };
+  }
+
+  async getOrganizationMembers(organizationId: number): Promise<OrganizationMember[]> {
+    return [];
+  }
+
+  async isOrganizationMember(organizationId: number, userId: string): Promise<boolean> {
+    return true;
+  }
+
+  // Dashboard statistics
+  async getDashboardStats(organizationId: number): Promise<{
+    circleCount: number;
+    roleCount: number;
+    openTensionCount: number;
+    upcomingMeetingCount: number;
+  }> {
+    const circles = await this.getCirclesByOrganization(organizationId);
+    const roles = await this.getRolesByCircle(1);
+    const tensions = await this.getTensionsByOrganization(organizationId);
+    const meetings = await this.getMeetingsByOrganization(organizationId);
+
+    return {
+      circleCount: circles.length,
+      roleCount: roles.length,
+      openTensionCount: tensions.filter(t => t.status === "Open").length,
+      upcomingMeetingCount: meetings.filter(m => m.status === "Scheduled").length,
+    };
+  }
+}

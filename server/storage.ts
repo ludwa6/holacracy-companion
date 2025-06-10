@@ -427,6 +427,6 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-import { NotionStorage } from "./notion-storage";
+import { SimpleNotionStorage } from "./simple-notion-storage";
 
-export const storage = new NotionStorage();
+export const storage = new SimpleNotionStorage();
