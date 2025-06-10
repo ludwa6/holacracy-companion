@@ -290,19 +290,24 @@ export class SimpleNotionStorage implements IStorage {
         return circleRelations.some((rel: any) => rel.id === circleNotionId);
       });
 
-      return filteredRoles.map((page: any, index) => ({
-        id: this.generateIdFromNotionId(page.id),
-        name: page.properties.Name?.title?.[0]?.plain_text || "Untitled Role",
-        purpose: page.properties.Purpose?.rich_text?.[0]?.plain_text || null,
-        domain: page.properties.Domain?.rich_text?.[0]?.plain_text || null,
-        accountabilities: page.properties.Accountabilities?.multi_select?.map((item: any) => item.name) || [],
-        circleId: circleId,
-        assignedUserId: page.properties.AssignedUser?.people?.[0]?.id || null,
-        isCore: page.properties.CoreRole?.checkbox || false,
-        isActive: page.properties.Active?.checkbox !== false,
-        createdAt: new Date(page.created_time),
-        updatedAt: new Date(page.last_edited_time),
-      }));
+      return filteredRoles.map((page: any, index) => {
+        const assignedUser = page.properties.AssignedUser?.people?.[0];
+        return {
+          id: this.generateIdFromNotionId(page.id),
+          name: page.properties.Name?.title?.[0]?.plain_text || "Untitled Role",
+          purpose: page.properties.Purpose?.rich_text?.[0]?.plain_text || null,
+          domain: page.properties.Domain?.rich_text?.[0]?.plain_text || null,
+          accountabilities: page.properties.Accountabilities?.multi_select?.map((item: any) => item.name) || [],
+          circleId: circleId,
+          assignedUserId: assignedUser?.id || null,
+          assignedUserName: assignedUser?.name || null,
+          assignedUserEmail: assignedUser?.person?.email || null,
+          isCore: page.properties.CoreRole?.checkbox || false,
+          isActive: page.properties.Active?.checkbox !== false,
+          createdAt: new Date(page.created_time),
+          updatedAt: new Date(page.last_edited_time),
+        };
+      });
     } catch (error) {
       console.error("Error fetching roles:", error);
       return [];

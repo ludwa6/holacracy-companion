@@ -218,12 +218,12 @@ export default function Roles() {
                         <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
                           <Avatar className="h-10 w-10">
                             <AvatarFallback>
-                              {getInitials(role.assignedUserId)}
+                              {getInitials(role.assignedUserName || role.assignedUserEmail || `User ${role.assignedUserId}`)}
                             </AvatarFallback>
                           </Avatar>
                           <div className="flex-1">
                             <p className="font-medium text-gray-900">
-                              User {role.assignedUserId}
+                              {role.assignedUserName || role.assignedUserEmail || `User ${role.assignedUserId}`}
                             </p>
                             <p className="text-sm text-gray-500">
                               Assigned
