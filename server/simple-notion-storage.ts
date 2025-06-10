@@ -88,8 +88,13 @@ export class SimpleNotionStorage implements IStorage {
 
     // Find organization for relation
     const orgDb = await findDatabaseByTitle("Organizations");
-    const orgResponse = await notion.databases.query({ database_id: orgDb!.id });
-    const orgPage = orgResponse.results[0]; // Use first org
+    if (!orgDb) throw new Error("Organizations database not found");
+    
+    const orgResponse = await notion.databases.query({ database_id: orgDb.id });
+    if (orgResponse.results.length === 0) {
+      throw new Error("No organizations found in database");
+    }
+    const orgPage = orgResponse.results[0];
 
     // Handle parent circle relation
     let parentRelation: any[] = [];
