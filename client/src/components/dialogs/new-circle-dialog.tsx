@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
@@ -34,6 +34,11 @@ export function NewCircleDialog({ open, onOpenChange }: NewCircleDialogProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // Fetch circles for parent selection
+  const { data: circles = [] } = useQuery({
+    queryKey: ["/api/organizations/1/circles"],
+  });
+
   const createCircleMutation = useMutation({
     mutationFn: async (circleData: {
       name: string;
@@ -49,7 +54,7 @@ export function NewCircleDialog({ open, onOpenChange }: NewCircleDialogProps) {
         title: "Success",
         description: "Circle created successfully",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/circles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/organizations/1/circles"] });
       handleClose();
     },
     onError: (error) => {
@@ -129,10 +134,11 @@ export function NewCircleDialog({ open, onOpenChange }: NewCircleDialogProps) {
                 <SelectValue placeholder="Select parent circle" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="1">General Company Circle</SelectItem>
-                <SelectItem value="2">Marketing Circle</SelectItem>
-                <SelectItem value="3">Operations Circle</SelectItem>
-                <SelectItem value="4">Technology Circle</SelectItem>
+                {(circles as any[]).map((circle: any) => (
+                  <SelectItem key={circle.id} value={circle.id.toString()}>
+                    {circle.name}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
