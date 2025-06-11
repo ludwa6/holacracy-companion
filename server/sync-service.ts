@@ -191,6 +191,8 @@ export class SyncService {
       
       for (const page of response.results) {
         const pageData = page as any;
+        const roleName = pageData.properties.Name?.title?.[0]?.plain_text || "Untitled Role";
+        console.log(`Processing role: ${roleName}`);
         
         // Find circle relation using proper mapping
         const circleRelations = pageData.properties.Circle?.relation || [];
@@ -201,9 +203,13 @@ export class SyncService {
           const mappedCircleId = circleMapping.get(notionCircleId);
           if (mappedCircleId) {
             circleId = mappedCircleId;
+            console.log(`Role ${roleName} mapped to circle ID: ${circleId}`);
           } else {
-            console.log(`No mapping found for Notion circle ID: ${notionCircleId}`);
+            console.log(`No mapping found for Notion circle ID: ${notionCircleId} for role: ${roleName}`);
+            console.log(`Available circle mappings:`, Array.from(circleMapping.entries()));
           }
+        } else {
+          console.log(`Role ${roleName} has no circle relation, using default circle ID: ${circleId}`);
         }
 
         const assignedUser = pageData.properties.AssignedUser?.people?.[0];
