@@ -25,7 +25,7 @@ export function StorageModeDialog({ open, onOpenChange }: StorageModeDialogProps
   const { toast } = useToast();
   
   // Get current storage mode
-  const { data: currentMode, isLoading } = useQuery({
+  const { data: currentMode, isLoading } = useQuery<{ mode: string }>({
     queryKey: ["/api/storage/mode"],
     enabled: open,
   });

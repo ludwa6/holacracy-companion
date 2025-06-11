@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Plus, Database, Zap } from "lucide-react";
+import { Search, Plus, Database, Zap, Settings } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 interface HeaderProps {
@@ -11,6 +11,7 @@ interface HeaderProps {
   newActionLabel?: string;
   searchPlaceholder?: string;
   onSearch?: (query: string) => void;
+  onStorageSettings?: () => void;
 }
 
 export default function Header({
@@ -20,6 +21,7 @@ export default function Header({
   newActionLabel = "New Item",
   searchPlaceholder = "Search...",
   onSearch,
+  onStorageSettings,
 }: HeaderProps) {
   const { data: storageMode } = useQuery<{ mode: string }>({
     queryKey: ["/api/storage/mode"],
@@ -63,6 +65,12 @@ export default function Header({
               />
               <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
             </div>
+          )}
+          {onStorageSettings && (
+            <Button variant="outline" size="sm" onClick={onStorageSettings} className="flex items-center space-x-2">
+              <Settings className="h-4 w-4" />
+              <span>Storage</span>
+            </Button>
           )}
           {onNewAction && (
             <Button onClick={onNewAction} className="flex items-center space-x-2">

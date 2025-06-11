@@ -189,6 +189,7 @@ export default function Dashboard() {
         newActionLabel="New Tension"
         onSearch={(query) => console.log("Search:", query)}
         searchPlaceholder="Search roles, circles, tensions..."
+        onStorageSettings={() => setIsStorageModeOpen(true)}
       />
 
       <div className="flex-1 overflow-auto p-6">
