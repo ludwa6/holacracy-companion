@@ -208,15 +208,22 @@ export class SyncService {
 
         const assignedUser = pageData.properties.AssignedUser?.people?.[0];
         
-        // Check if assigned user exists in PostgreSQL, otherwise set to null
+        // Check if assigned user exists in PostgreSQL, create if needed
         let assignedUserId = null;
         if (assignedUser?.id) {
-          const existingUser = await this.dbStorage.getUser(assignedUser.id);
-          if (existingUser) {
-            assignedUserId = assignedUser.id;
-          } else {
-            console.log(`User ${assignedUser.id} not found in PostgreSQL, role will be unassigned`);
+          let existingUser = await this.dbStorage.getUser(assignedUser.id);
+          if (!existingUser) {
+            // Create user record for assigned person
+            console.log(`Creating user record for assigned person: ${assignedUser.name} (${assignedUser.id})`);
+            existingUser = await this.dbStorage.upsertUser({
+              id: assignedUser.id,
+              email: assignedUser.person?.email || null,
+              firstName: assignedUser.name?.split(' ')[0] || null,
+              lastName: assignedUser.name?.split(' ').slice(1).join(' ') || null,
+              profileImageUrl: assignedUser.avatar_url || null,
+            });
           }
+          assignedUserId = assignedUser.id;
         }
 
         const roleData = {
