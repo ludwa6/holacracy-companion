@@ -568,6 +568,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Storage mode switching endpoints
+  app.get("/api/storage/mode", isAuthenticated, async (req: any, res) => {
+    const mode = process.env.USE_POSTGRESQL_STORAGE === 'true' ? 'postgresql' : 'notion';
+    res.json({ mode });
+  });
+
+  app.post("/api/storage/switch", isAuthenticated, async (req: any, res) => {
+    try {
+      const { mode } = req.body;
+      
+      if (mode === 'postgresql') {
+        process.env.USE_POSTGRESQL_STORAGE = 'true';
+        console.log('Switched to PostgreSQL storage - syncing data from Notion...');
+        await syncService.syncAll();
+        res.json({ success: true, message: "Switched to PostgreSQL storage and synced data" });
+      } else {
+        process.env.USE_POSTGRESQL_STORAGE = 'false';
+        console.log('Switched to Notion storage');
+        res.json({ success: true, message: "Switched to Notion storage" });
+      }
+    } catch (error) {
+      console.error("Storage switch failed:", error);
+      res.status(500).json({ message: "Failed to switch storage mode" });
+    }
+  });
+
   // Sync endpoints for data management
   app.post("/api/sync/manual", isAuthenticated, async (req: any, res) => {
     try {
@@ -595,11 +621,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ success: true, message: "Auto-sync stopped" });
   });
 
-  // Start auto-sync service if using database storage
-  if (process.env.STORAGE_MODE !== 'notion') {
-    console.log('Starting auto-sync service for PostgreSQL storage...');
-    syncService.startAutoSync(15); // Sync every 15 minutes
-  }
+  // Don't start auto-sync by default - only sync when switching storage modes
 
   const httpServer = createServer(app);
   return httpServer;
