@@ -177,11 +177,21 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getRolesByCircle(circleId: number): Promise<Role[]> {
-    return await db
-      .select()
+    const result = await db
+      .select({
+        role: roles,
+        user: users
+      })
       .from(roles)
+      .leftJoin(users, eq(roles.assignedUserId, users.id))
       .where(and(eq(roles.circleId, circleId), eq(roles.isActive, true)))
       .orderBy(asc(roles.name));
+    
+    return result.map(r => ({
+      ...r.role,
+      assignedUserName: r.user ? `${r.user.firstName || ''} ${r.user.lastName || ''}`.trim() : null,
+      assignedUserEmail: r.user?.email || null
+    }));
   }
 
   async getRole(id: number): Promise<Role | undefined> {
