@@ -129,23 +129,30 @@ export class SyncService {
         };
 
         try {
-          // Check if circle already exists
+          // Check if circle already exists using proper field names
           const existingCircles = await this.dbStorage.getCirclesByOrganization(circleData.organizationId);
-          const existingCircle = existingCircles.find(c => c.name === circleData.name);
+          const existingCircle = existingCircles.find(c => c.name.trim().toLowerCase() === circleData.name.trim().toLowerCase());
           
           if (existingCircle) {
             // Update existing circle
             await this.dbStorage.updateCircle(existingCircle.id, {
               purpose: circleData.purpose,
               domain: circleData.domain,
-              parentCircleId: circleData.parentCircleId,
+              parentCircleId: circleData.parentCircleId || null,
               leadLinkUserId: circleData.leadLinkUserId
             });
-            console.log(`Updated circle: ${circleData.name}`);
+            console.log(`Updated circle: ${circleData.name} (ID: ${existingCircle.id})`);
           } else {
             // Create new circle
-            await this.dbStorage.createCircle(circleData);
-            console.log(`Created new circle: ${circleData.name}`);
+            const newCircle = await this.dbStorage.createCircle({
+              name: circleData.name,
+              purpose: circleData.purpose,
+              domain: circleData.domain,
+              organizationId: circleData.organizationId,
+              parentCircleId: circleData.parentId, // Use correct field name
+              leadLinkUserId: circleData.leadLinkUserId
+            });
+            console.log(`Created new circle: ${circleData.name} (ID: ${newCircle.id})`);
           }
         } catch (error) {
           console.error(`Failed to sync circle ${circleData.name}:`, error);
@@ -263,9 +270,12 @@ export class SyncService {
         console.log(`Syncing role: ${roleData.name} to circle ${circleId}`);
 
         try {
-          // Check if role already exists in this circle
+          // Check if role already exists in this circle using case-insensitive matching
           const existingRoles = await this.dbStorage.getRolesByCircle(roleData.circleId);
-          const existingRole = existingRoles.find(r => r.name === roleData.name);
+          const existingRole = existingRoles.find(r => 
+            r.name.trim().toLowerCase() === roleData.name.trim().toLowerCase() && 
+            r.circleId === roleData.circleId
+          );
           
           if (existingRole) {
             // Update existing role
@@ -276,7 +286,7 @@ export class SyncService {
               assignedUserId: roleData.assignedUserId,
               isCore: roleData.isCore
             });
-            console.log(`Updated role: ${roleData.name} in circle ${roleData.circleId}`);
+            console.log(`Updated role: ${roleData.name} in circle ${roleData.circleId} (ID: ${existingRole.id})`);
           } else {
             // Create new role
             const newRole = await this.dbStorage.createRole(roleData);
