@@ -221,15 +221,33 @@ export class SyncService {
           if (!existingUser) {
             // Create user record for assigned person
             console.log(`Creating user record for assigned person: ${assignedUser.name} (${assignedUser.id})`);
-            existingUser = await this.dbStorage.upsertUser({
-              id: assignedUser.id,
-              email: assignedUser.person?.email || null,
-              firstName: assignedUser.name?.split(' ')[0] || null,
-              lastName: assignedUser.name?.split(' ').slice(1).join(' ') || null,
-              profileImageUrl: assignedUser.avatar_url || null,
-            });
+            try {
+              existingUser = await this.dbStorage.upsertUser({
+                id: assignedUser.id,
+                email: assignedUser.person?.email || null,
+                firstName: assignedUser.name?.split(' ')[0] || null,
+                lastName: assignedUser.name?.split(' ').slice(1).join(' ') || null,
+                profileImageUrl: assignedUser.avatar_url || null,
+              });
+            } catch (error: any) {
+              console.log(`User creation failed (likely already exists with different ID): ${error.message}`);
+              // Try to find existing user by email if creation failed
+              if (assignedUser.person?.email) {
+                const existingUserByEmail = await this.dbStorage.getUserByEmail(assignedUser.person.email);
+                if (existingUserByEmail) {
+                  existingUser = existingUserByEmail;
+                  assignedUserId = existingUserByEmail.id;
+                  console.log(`Found existing user by email: ${existingUserByEmail.firstName} ${existingUserByEmail.lastName}`);
+                } else {
+                  console.log(`Could not find or create user for ${assignedUser.name}, role will be unassigned`);
+                  assignedUserId = null;
+                }
+              }
+            }
           }
-          assignedUserId = assignedUser.id;
+          if (existingUser && !assignedUserId) {
+            assignedUserId = assignedUser.id;
+          }
         }
 
         const roleData = {

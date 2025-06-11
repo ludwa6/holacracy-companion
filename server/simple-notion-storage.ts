@@ -34,6 +34,10 @@ export class SimpleNotionStorage implements IStorage {
     };
   }
 
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return undefined;
+  }
+
   async upsertUser(userData: UpsertUser): Promise<User> {
     return {
       id: userData.id,
