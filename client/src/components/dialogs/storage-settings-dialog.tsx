@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
   Database, 
-  RotateCcw, 
+  RotateCcw as Sync, 
   Play, 
   Square, 
   RefreshCw,
@@ -32,7 +32,7 @@ export function StorageSettingsDialog({ open, onOpenChange }: StorageSettingsDia
   const queryClient = useQueryClient();
 
   // Fetch sync status
-  const { data: syncStatus, refetch: refetchStatus } = useQuery({
+  const { data: syncStatus = {}, refetch: refetchStatus } = useQuery({
     queryKey: ["/api/sync/status"],
     enabled: open,
   });
@@ -156,14 +156,14 @@ export function StorageSettingsDialog({ open, onOpenChange }: StorageSettingsDia
               <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                 <div className="flex items-center space-x-3">
                   <div className={`w-3 h-3 rounded-full ${
-                    syncStatus?.isRunning ? 'bg-green-500' : 'bg-gray-400'
+                    (syncStatus as any)?.isRunning ? 'bg-green-500' : 'bg-gray-400'
                   }`} />
                   <div>
                     <p className="font-medium">
-                      Auto-Sync {syncStatus?.isRunning ? 'Active' : 'Inactive'}
+                      Auto-Sync {(syncStatus as any)?.isRunning ? 'Active' : 'Inactive'}
                     </p>
                     <p className="text-sm text-gray-500">
-                      {syncStatus?.isRunning 
+                      {(syncStatus as any)?.isRunning 
                         ? 'Syncing every 15 minutes from Notion'
                         : 'Automatic synchronization is disabled'
                       }
@@ -171,7 +171,7 @@ export function StorageSettingsDialog({ open, onOpenChange }: StorageSettingsDia
                   </div>
                 </div>
                 <div className="flex items-center space-x-2">
-                  {syncStatus?.isRunning ? (
+                  {(syncStatus as any)?.isRunning ? (
                     <Button
                       variant="outline"
                       size="sm"

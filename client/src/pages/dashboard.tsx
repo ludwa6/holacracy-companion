@@ -18,11 +18,14 @@ import {
   List,
   CheckCircle,
   Edit,
-  ExternalLink
+  ExternalLink,
+  Database,
+  Settings
 } from "lucide-react";
 
 export default function Dashboard() {
   const [isNewTensionOpen, setIsNewTensionOpen] = useState(false);
+  const [isStorageSettingsOpen, setIsStorageSettingsOpen] = useState(false);
 
   // For now, we'll use mock data since we need an organization context
   // In a real implementation, this would come from organization selection
@@ -471,6 +474,10 @@ export default function Dashboard() {
       <NewTensionDialog
         open={isNewTensionOpen}
         onOpenChange={setIsNewTensionOpen}
+      />
+      <StorageSettingsDialog
+        open={isStorageSettingsOpen}
+        onOpenChange={setIsStorageSettingsOpen}
       />
     </>
   );
