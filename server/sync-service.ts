@@ -150,18 +150,43 @@ export class SyncService {
         return;
       }
 
+      // First, get all circles from PostgreSQL to create mapping
+      const allCircles = await this.dbStorage.getCirclesByOrganization(1);
+      const circleMapping = new Map<string, number>();
+      
+      // Get circles from Notion to create the mapping
+      const circlesDb = await findDatabaseByTitle("Circles");
+      if (circlesDb) {
+        const circlesResponse = await notion.databases.query({ database_id: circlesDb.id });
+        
+        for (const circle of circlesResponse.results) {
+          const circleData = circle as any;
+          const circleName = circleData.properties.Name?.title?.[0]?.plain_text || "";
+          const matchingCircle = allCircles.find(c => c.name === circleName);
+          if (matchingCircle) {
+            circleMapping.set(circle.id, matchingCircle.id);
+          }
+        }
+      }
+
       const response = await notion.databases.query({ database_id: rolesDb.id });
       console.log(`Found ${response.results.length} roles in Notion database`);
       
       for (const page of response.results) {
         const pageData = page as any;
         
-        // Find circle relation
+        // Find circle relation using proper mapping
         const circleRelations = pageData.properties.Circle?.relation || [];
         let circleId = 1; // Default circle
         
         if (circleRelations.length > 0) {
-          circleId = this.generateIdFromNotionId(circleRelations[0].id);
+          const notionCircleId = circleRelations[0].id;
+          const mappedCircleId = circleMapping.get(notionCircleId);
+          if (mappedCircleId) {
+            circleId = mappedCircleId;
+          } else {
+            console.log(`No mapping found for Notion circle ID: ${notionCircleId}`);
+          }
         }
 
         const assignedUser = pageData.properties.AssignedUser?.people?.[0];
