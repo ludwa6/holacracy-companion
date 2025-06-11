@@ -190,6 +190,17 @@ export class SyncService {
         }
 
         const assignedUser = pageData.properties.AssignedUser?.people?.[0];
+        
+        // Check if assigned user exists in PostgreSQL, otherwise set to null
+        let assignedUserId = null;
+        if (assignedUser?.id) {
+          const existingUser = await this.dbStorage.getUser(assignedUser.id);
+          if (existingUser) {
+            assignedUserId = assignedUser.id;
+          } else {
+            console.log(`User ${assignedUser.id} not found in PostgreSQL, role will be unassigned`);
+          }
+        }
 
         const roleData = {
           name: pageData.properties.Name?.title?.[0]?.plain_text || "Untitled Role",
@@ -197,7 +208,7 @@ export class SyncService {
           domain: pageData.properties.Domain?.rich_text?.[0]?.plain_text || null,
           accountabilities: pageData.properties.Accountabilities?.multi_select?.map((item: any) => item.name) || [],
           circleId: circleId,
-          assignedUserId: assignedUser?.id || null,
+          assignedUserId: assignedUserId,
           isCore: pageData.properties.CoreRole?.checkbox || false,
         };
 
