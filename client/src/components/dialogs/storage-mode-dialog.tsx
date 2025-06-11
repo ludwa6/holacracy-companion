@@ -44,8 +44,13 @@ export function StorageModeDialog({ open, onOpenChange }: StorageModeDialogProps
           ? "Switched to Fast Mode (PostgreSQL) with data sync completed"
           : "Switched to Live Mode (Notion API)",
       });
+      
+      // Clear all cached data when switching storage modes
+      queryClient.clear();
+      
+      // Refetch storage mode
       queryClient.invalidateQueries({ queryKey: ["/api/storage/mode"] });
-      queryClient.invalidateQueries(); // Refresh all data
+      
       onOpenChange(false);
     },
     onError: (error: Error) => {

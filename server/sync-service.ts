@@ -129,9 +129,26 @@ export class SyncService {
         };
 
         try {
-          await this.dbStorage.createCircle(circleData);
+          // Check if circle already exists
+          const existingCircles = await this.dbStorage.getCirclesByOrganization(circleData.organizationId);
+          const existingCircle = existingCircles.find(c => c.name === circleData.name);
+          
+          if (existingCircle) {
+            // Update existing circle
+            await this.dbStorage.updateCircle(existingCircle.id, {
+              purpose: circleData.purpose,
+              domain: circleData.domain,
+              parentCircleId: circleData.parentCircleId,
+              leadLinkUserId: circleData.leadLinkUserId
+            });
+            console.log(`Updated circle: ${circleData.name}`);
+          } else {
+            // Create new circle
+            await this.dbStorage.createCircle(circleData);
+            console.log(`Created new circle: ${circleData.name}`);
+          }
         } catch (error) {
-          console.log(`Circle ${circleData.name} might already exist`);
+          console.error(`Failed to sync circle ${circleData.name}:`, error);
         }
       }
       
@@ -215,18 +232,27 @@ export class SyncService {
         console.log(`Syncing role: ${roleData.name} to circle ${circleId}`);
 
         try {
-          // Check if role already exists
+          // Check if role already exists in this circle
           const existingRoles = await this.dbStorage.getRolesByCircle(roleData.circleId);
           const existingRole = existingRoles.find(r => r.name === roleData.name);
           
           if (existingRole) {
-            console.log(`Role ${roleData.name} already exists in circle ${roleData.circleId}`);
+            // Update existing role
+            await this.dbStorage.updateRole(existingRole.id, {
+              purpose: roleData.purpose,
+              domain: roleData.domain,
+              accountabilities: roleData.accountabilities,
+              assignedUserId: roleData.assignedUserId,
+              isCore: roleData.isCore
+            });
+            console.log(`Updated role: ${roleData.name} in circle ${roleData.circleId}`);
           } else {
+            // Create new role
             const newRole = await this.dbStorage.createRole(roleData);
-            console.log(`Successfully created role: ${newRole.name} (ID: ${newRole.id})`);
+            console.log(`Created new role: ${newRole.name} (ID: ${newRole.id})`);
           }
         } catch (error) {
-          console.error(`Failed to create role ${roleData.name}:`, error);
+          console.error(`Failed to sync role ${roleData.name}:`, error);
           console.error('Role data:', JSON.stringify(roleData, null, 2));
         }
       }
