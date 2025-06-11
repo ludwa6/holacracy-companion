@@ -151,6 +151,7 @@ export class SyncService {
       }
 
       const response = await notion.databases.query({ database_id: rolesDb.id });
+      console.log(`Found ${response.results.length} roles in Notion database`);
       
       for (const page of response.results) {
         const pageData = page as any;
@@ -175,10 +176,22 @@ export class SyncService {
           isCore: pageData.properties.CoreRole?.checkbox || false,
         };
 
+        console.log(`Syncing role: ${roleData.name} to circle ${circleId}`);
+
         try {
-          await this.dbStorage.createRole(roleData);
+          // Check if role already exists
+          const existingRoles = await this.dbStorage.getRolesByCircle(roleData.circleId);
+          const existingRole = existingRoles.find(r => r.name === roleData.name);
+          
+          if (existingRole) {
+            console.log(`Role ${roleData.name} already exists in circle ${roleData.circleId}`);
+          } else {
+            const newRole = await this.dbStorage.createRole(roleData);
+            console.log(`Successfully created role: ${newRole.name} (ID: ${newRole.id})`);
+          }
         } catch (error) {
-          console.log(`Role ${roleData.name} might already exist`);
+          console.error(`Failed to create role ${roleData.name}:`, error);
+          console.error('Role data:', JSON.stringify(roleData, null, 2));
         }
       }
       
