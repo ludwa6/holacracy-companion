@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { syncService } from "./sync-service";
 import {
   insertOrganizationSchema,
   insertCircleSchema,
@@ -566,6 +567,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to fetch policies" });
     }
   });
+
+  // Sync endpoints for data management
+  app.post("/api/sync/manual", isAuthenticated, async (req: any, res) => {
+    try {
+      await syncService.syncAll();
+      res.json({ success: true, message: "Manual sync completed" });
+    } catch (error) {
+      console.error("Manual sync failed:", error);
+      res.status(500).json({ message: "Sync failed" });
+    }
+  });
+
+  app.get("/api/sync/status", isAuthenticated, async (req: any, res) => {
+    const status = syncService.getSyncStatus();
+    res.json(status);
+  });
+
+  app.post("/api/sync/start", isAuthenticated, async (req: any, res) => {
+    const { intervalMinutes = 15 } = req.body;
+    syncService.startAutoSync(intervalMinutes);
+    res.json({ success: true, message: `Auto-sync started (${intervalMinutes}min intervals)` });
+  });
+
+  app.post("/api/sync/stop", isAuthenticated, async (req: any, res) => {
+    syncService.stopAutoSync();
+    res.json({ success: true, message: "Auto-sync stopped" });
+  });
+
+  // Start auto-sync service if using database storage
+  if (process.env.STORAGE_MODE !== 'notion') {
+    console.log('Starting auto-sync service for PostgreSQL storage...');
+    syncService.startAutoSync(15); // Sync every 15 minutes
+  }
 
   const httpServer = createServer(app);
   return httpServer;

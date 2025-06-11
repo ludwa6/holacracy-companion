@@ -429,4 +429,18 @@ export class DatabaseStorage implements IStorage {
 
 import { SimpleNotionStorage } from "./simple-notion-storage";
 
-export const storage = new SimpleNotionStorage();
+// Storage mode configuration
+const STORAGE_MODE = process.env.STORAGE_MODE || 'database'; // 'database' or 'notion'
+
+// Create storage instance based on mode
+function createStorage(): IStorage {
+  if (STORAGE_MODE === 'notion') {
+    console.log('Using Notion storage (slower but real-time)');
+    return new SimpleNotionStorage();
+  } else {
+    console.log('Using PostgreSQL storage (faster with sync)');
+    return new DatabaseStorage();
+  }
+}
+
+export const storage = createStorage();

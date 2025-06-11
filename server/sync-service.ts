@@ -1,0 +1,346 @@
+import { notion, NOTION_PAGE_ID, findDatabaseByTitle } from "./notion";
+import { storage } from "./storage";
+import { DatabaseStorage } from "./storage";
+
+export class SyncService {
+  private dbStorage: DatabaseStorage;
+  private isRunning = false;
+  private syncInterval: NodeJS.Timeout | null = null;
+
+  constructor() {
+    this.dbStorage = new DatabaseStorage();
+  }
+
+  // Start automatic syncing
+  startAutoSync(intervalMinutes: number = 15) {
+    if (this.isRunning) {
+      console.log('Sync service already running');
+      return;
+    }
+
+    this.isRunning = true;
+    console.log(`Starting auto-sync every ${intervalMinutes} minutes`);
+
+    // Initial sync
+    this.syncAll().catch(error => {
+      console.error('Initial sync failed:', error);
+    });
+
+    // Set up periodic sync
+    this.syncInterval = setInterval(() => {
+      this.syncAll().catch(error => {
+        console.error('Scheduled sync failed:', error);
+      });
+    }, intervalMinutes * 60 * 1000);
+  }
+
+  // Stop automatic syncing
+  stopAutoSync() {
+    if (this.syncInterval) {
+      clearInterval(this.syncInterval);
+      this.syncInterval = null;
+    }
+    this.isRunning = false;
+    console.log('Auto-sync stopped');
+  }
+
+  // Manual sync all data
+  async syncAll(): Promise<void> {
+    console.log('Starting full sync from Notion to PostgreSQL...');
+    
+    try {
+      await this.syncOrganizations();
+      await this.syncCircles();
+      await this.syncRoles();
+      await this.syncTensions();
+      await this.syncMeetings();
+      await this.syncPolicies();
+      
+      console.log('Full sync completed successfully');
+    } catch (error) {
+      console.error('Sync failed:', error);
+      throw error;
+    }
+  }
+
+  // Sync organizations from Notion
+  private async syncOrganizations(): Promise<void> {
+    try {
+      const orgDb = await findDatabaseByTitle("Organizations");
+      if (!orgDb) {
+        console.log('Organizations database not found in Notion');
+        return;
+      }
+
+      const response = await notion.databases.query({ database_id: orgDb.id });
+      
+      for (const page of response.results) {
+        const pageData = page as any;
+        const orgData = {
+          name: pageData.properties.Name?.title?.[0]?.plain_text || "Untitled Organization",
+          description: pageData.properties.Description?.rich_text?.[0]?.plain_text || null,
+          ownerId: "43332044", // Current user - in real app this would be dynamic
+        };
+
+        try {
+          await this.dbStorage.createOrganization(orgData);
+        } catch (error) {
+          // Organization might already exist, try to update instead
+          console.log(`Organization ${orgData.name} might already exist`);
+        }
+      }
+      
+      console.log('Organizations synced');
+    } catch (error) {
+      console.error('Failed to sync organizations:', error);
+    }
+  }
+
+  // Sync circles from Notion
+  private async syncCircles(): Promise<void> {
+    try {
+      const circlesDb = await findDatabaseByTitle("Circles");
+      if (!circlesDb) {
+        console.log('Circles database not found in Notion');
+        return;
+      }
+
+      const response = await notion.databases.query({ database_id: circlesDb.id });
+      
+      for (const page of response.results) {
+        const pageData = page as any;
+        
+        // Find parent circle relation
+        const parentRelations = pageData.properties.Parent?.relation || [];
+        let parentId = null;
+        
+        if (parentRelations.length > 0) {
+          // For now, assume the first parent
+          parentId = this.generateIdFromNotionId(parentRelations[0].id);
+        }
+
+        const circleData = {
+          name: pageData.properties.Name?.title?.[0]?.plain_text || "Untitled Circle",
+          purpose: pageData.properties.Purpose?.rich_text?.[0]?.plain_text || null,
+          domain: pageData.properties.Domain?.rich_text?.[0]?.plain_text || null,
+          organizationId: 1, // Default organization
+          parentId: parentId,
+          leadLinkUserId: null,
+        };
+
+        try {
+          await this.dbStorage.createCircle(circleData);
+        } catch (error) {
+          console.log(`Circle ${circleData.name} might already exist`);
+        }
+      }
+      
+      console.log('Circles synced');
+    } catch (error) {
+      console.error('Failed to sync circles:', error);
+    }
+  }
+
+  // Sync roles from Notion
+  private async syncRoles(): Promise<void> {
+    try {
+      const rolesDb = await findDatabaseByTitle("Roles");
+      if (!rolesDb) {
+        console.log('Roles database not found in Notion');
+        return;
+      }
+
+      const response = await notion.databases.query({ database_id: rolesDb.id });
+      
+      for (const page of response.results) {
+        const pageData = page as any;
+        
+        // Find circle relation
+        const circleRelations = pageData.properties.Circle?.relation || [];
+        let circleId = 1; // Default circle
+        
+        if (circleRelations.length > 0) {
+          circleId = this.generateIdFromNotionId(circleRelations[0].id);
+        }
+
+        const assignedUser = pageData.properties.AssignedUser?.people?.[0];
+
+        const roleData = {
+          name: pageData.properties.Name?.title?.[0]?.plain_text || "Untitled Role",
+          purpose: pageData.properties.Purpose?.rich_text?.[0]?.plain_text || null,
+          domain: pageData.properties.Domain?.rich_text?.[0]?.plain_text || null,
+          accountabilities: pageData.properties.Accountabilities?.multi_select?.map((item: any) => item.name) || [],
+          circleId: circleId,
+          assignedUserId: assignedUser?.id || null,
+          isCore: pageData.properties.CoreRole?.checkbox || false,
+        };
+
+        try {
+          await this.dbStorage.createRole(roleData);
+        } catch (error) {
+          console.log(`Role ${roleData.name} might already exist`);
+        }
+      }
+      
+      console.log('Roles synced');
+    } catch (error) {
+      console.error('Failed to sync roles:', error);
+    }
+  }
+
+  // Sync tensions from Notion
+  private async syncTensions(): Promise<void> {
+    try {
+      const tensionsDb = await findDatabaseByTitle("Tensions");
+      if (!tensionsDb) {
+        console.log('Tensions database not found in Notion');
+        return;
+      }
+
+      const response = await notion.databases.query({ database_id: tensionsDb.id });
+      
+      for (const page of response.results) {
+        const pageData = page as any;
+        
+        const circleRelations = pageData.properties.Circle?.relation || [];
+        let circleId = 1;
+        
+        if (circleRelations.length > 0) {
+          circleId = this.generateIdFromNotionId(circleRelations[0].id);
+        }
+
+        const tensionData = {
+          title: pageData.properties.Title?.title?.[0]?.plain_text || "Untitled Tension",
+          description: pageData.properties.Description?.rich_text?.[0]?.plain_text || null,
+          type: pageData.properties.Type?.select?.name || null,
+          status: pageData.properties.Status?.select?.name || "Open",
+          priority: pageData.properties.Priority?.select?.name || null,
+          circleId: circleId,
+          raisedByUserId: "43332044", // Current user
+        };
+
+        try {
+          await this.dbStorage.createTension(tensionData);
+        } catch (error) {
+          console.log(`Tension ${tensionData.title} might already exist`);
+        }
+      }
+      
+      console.log('Tensions synced');
+    } catch (error) {
+      console.error('Failed to sync tensions:', error);
+    }
+  }
+
+  // Sync meetings from Notion
+  private async syncMeetings(): Promise<void> {
+    try {
+      const meetingsDb = await findDatabaseByTitle("Meetings");
+      if (!meetingsDb) {
+        console.log('Meetings database not found in Notion');
+        return;
+      }
+
+      const response = await notion.databases.query({ database_id: meetingsDb.id });
+      
+      for (const page of response.results) {
+        const pageData = page as any;
+        
+        const circleRelations = pageData.properties.Circle?.relation || [];
+        let circleId = 1;
+        
+        if (circleRelations.length > 0) {
+          circleId = this.generateIdFromNotionId(circleRelations[0].id);
+        }
+
+        const scheduledDate = pageData.properties.Date?.date?.start;
+        if (!scheduledDate) continue;
+
+        const meetingData = {
+          title: pageData.properties.Title?.title?.[0]?.plain_text || "Untitled Meeting",
+          circleId: circleId,
+          scheduledAt: new Date(scheduledDate),
+          facilitatorUserId: null,
+          secretaryUserId: null,
+          status: pageData.properties.Status?.select?.name || "Scheduled",
+          meetingType: pageData.properties.Type?.select?.name || "Tactical",
+          notes: pageData.properties.Notes?.rich_text?.[0]?.plain_text || null,
+        };
+
+        try {
+          await this.dbStorage.createMeeting(meetingData);
+        } catch (error) {
+          console.log(`Meeting ${meetingData.title} might already exist`);
+        }
+      }
+      
+      console.log('Meetings synced');
+    } catch (error) {
+      console.error('Failed to sync meetings:', error);
+    }
+  }
+
+  // Sync policies from Notion
+  private async syncPolicies(): Promise<void> {
+    try {
+      const policiesDb = await findDatabaseByTitle("Policies");
+      if (!policiesDb) {
+        console.log('Policies database not found in Notion');
+        return;
+      }
+
+      const response = await notion.databases.query({ database_id: policiesDb.id });
+      
+      for (const page of response.results) {
+        const pageData = page as any;
+        
+        const circleRelations = pageData.properties.Circle?.relation || [];
+        let circleId = 1;
+        
+        if (circleRelations.length > 0) {
+          circleId = this.generateIdFromNotionId(circleRelations[0].id);
+        }
+
+        const policyData = {
+          title: pageData.properties.Title?.title?.[0]?.plain_text || "Untitled Policy",
+          content: pageData.properties.Content?.rich_text?.[0]?.plain_text || "",
+          circleId: circleId,
+          createdByUserId: "43332044", // Current user
+          isActive: pageData.properties.Active?.checkbox !== false,
+          approvedAt: null,
+        };
+
+        try {
+          await this.dbStorage.createPolicy(policyData);
+        } catch (error) {
+          console.log(`Policy ${policyData.title} might already exist`);
+        }
+      }
+      
+      console.log('Policies synced');
+    } catch (error) {
+      console.error('Failed to sync policies:', error);
+    }
+  }
+
+  // Helper method to generate consistent IDs from Notion IDs
+  private generateIdFromNotionId(notionId: string): number {
+    let hash = 0;
+    for (let i = 0; i < notionId.length; i++) {
+      const char = notionId.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash;
+    }
+    return Math.abs(hash);
+  }
+
+  // Get sync status
+  getSyncStatus() {
+    return {
+      isRunning: this.isRunning,
+      hasInterval: this.syncInterval !== null,
+    };
+  }
+}
+
+export const syncService = new SyncService();

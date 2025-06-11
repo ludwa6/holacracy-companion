@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Header from "@/components/layout/header";
 import { NewTensionDialog } from "@/components/dialogs/new-tension-dialog";
+import { StorageSettingsDialog } from "@/components/dialogs/storage-settings-dialog";
 import { useState } from "react";
 import {
   Building,
