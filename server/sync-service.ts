@@ -129,19 +129,30 @@ export class SyncService {
         };
 
         try {
-          // Check if circle already exists using proper field names
+          // Check if circle already exists by name (exact match)
           const existingCircles = await this.dbStorage.getCirclesByOrganization(circleData.organizationId);
-          const existingCircle = existingCircles.find(c => c.name.trim().toLowerCase() === circleData.name.trim().toLowerCase());
+          let existingCircle = existingCircles.find(c => c.name.trim().toLowerCase() === circleData.name.trim().toLowerCase());
+          
+          // If no exact match, check for similar names to handle potential renames
+          if (!existingCircle) {
+            // Look for circles with similar names (removing spaces, case-insensitive)
+            const normalizedNewName = circleData.name.replace(/\s+/g, '').toLowerCase();
+            existingCircle = existingCircles.find(c => {
+              const normalizedExistingName = c.name.replace(/\s+/g, '').toLowerCase();
+              return normalizedExistingName === normalizedNewName;
+            });
+          }
           
           if (existingCircle) {
-            // Update existing circle
+            // Update existing circle (including name change)
             await this.dbStorage.updateCircle(existingCircle.id, {
+              name: circleData.name, // Update name to reflect Notion changes
               purpose: circleData.purpose,
               domain: circleData.domain,
-              parentCircleId: circleData.parentCircleId || null,
+              parentCircleId: circleData.parentId,
               leadLinkUserId: circleData.leadLinkUserId
             });
-            console.log(`Updated circle: ${circleData.name} (ID: ${existingCircle.id})`);
+            console.log(`Updated circle: ${existingCircle.name} -> ${circleData.name} (ID: ${existingCircle.id})`);
           } else {
             // Create new circle
             const newCircle = await this.dbStorage.createCircle({
@@ -149,7 +160,7 @@ export class SyncService {
               purpose: circleData.purpose,
               domain: circleData.domain,
               organizationId: circleData.organizationId,
-              parentCircleId: circleData.parentId, // Use correct field name
+              parentCircleId: circleData.parentId,
               leadLinkUserId: circleData.leadLinkUserId
             });
             console.log(`Created new circle: ${circleData.name} (ID: ${newCircle.id})`);
