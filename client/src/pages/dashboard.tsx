@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Header from "@/components/layout/header";
 import { NewTensionDialog } from "@/components/dialogs/new-tension-dialog";
-import { StorageSettingsDialog } from "@/components/dialogs/storage-settings-dialog";
+import { StorageModeDialog } from "@/components/dialogs/storage-mode-dialog";
 import { useState } from "react";
 import {
   Building,
@@ -25,7 +25,7 @@ import {
 
 export default function Dashboard() {
   const [isNewTensionOpen, setIsNewTensionOpen] = useState(false);
-  const [isStorageSettingsOpen, setIsStorageSettingsOpen] = useState(false);
+  const [isStorageModeOpen, setIsStorageModeOpen] = useState(false);
 
   // For now, we'll use mock data since we need an organization context
   // In a real implementation, this would come from organization selection
@@ -475,9 +475,9 @@ export default function Dashboard() {
         open={isNewTensionOpen}
         onOpenChange={setIsNewTensionOpen}
       />
-      <StorageSettingsDialog
-        open={isStorageSettingsOpen}
-        onOpenChange={setIsStorageSettingsOpen}
+      <StorageModeDialog
+        open={isStorageModeOpen}
+        onOpenChange={setIsStorageModeOpen}
       />
     </>
   );
