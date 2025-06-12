@@ -339,11 +339,18 @@ export class SyncService {
       const existingCircles = await this.dbStorage.getCirclesByOrganization(1);
       console.log(`Found ${existingCircles.length} circles in PostgreSQL for mapping`);
       
+      // Get the first available circle ID as fallback
+      const fallbackCircleId = existingCircles.length > 0 ? existingCircles[0].id : null;
+      if (!fallbackCircleId) {
+        console.log('No circles found - cannot sync tensions without circles');
+        return;
+      }
+      
       for (const page of response.results) {
         const pageData = page as any;
         
         const circleRelations = pageData.properties.Circle?.relation || [];
-        let circleId = 1; // Default to first organization's first circle
+        let circleId = fallbackCircleId; // Default to first available circle ID
         
         if (circleRelations.length > 0) {
           // Try to find matching circle by name instead of generated ID
@@ -408,11 +415,18 @@ export class SyncService {
       // Get all existing circles to map Notion IDs to PostgreSQL IDs
       const existingCircles = await this.dbStorage.getCirclesByOrganization(1);
       
+      // Get the first available circle ID as fallback
+      const fallbackCircleId = existingCircles.length > 0 ? existingCircles[0].id : null;
+      if (!fallbackCircleId) {
+        console.log('No circles found - cannot sync meetings without circles');
+        return;
+      }
+      
       for (const page of response.results) {
         const pageData = page as any;
         
         const circleRelations = pageData.properties.Circle?.relation || [];
-        let circleId = 1; // Default to first organization's first circle
+        let circleId = fallbackCircleId; // Default to first available circle ID
         
         if (circleRelations.length > 0) {
           // Try to find matching circle by name instead of generated ID
@@ -484,11 +498,18 @@ export class SyncService {
       // Get all existing circles to map Notion IDs to PostgreSQL IDs
       const existingCircles = await this.dbStorage.getCirclesByOrganization(1);
       
+      // Get the first available circle ID as fallback
+      const fallbackCircleId = existingCircles.length > 0 ? existingCircles[0].id : null;
+      if (!fallbackCircleId) {
+        console.log('No circles found - cannot sync policies without circles');
+        return;
+      }
+      
       for (const page of response.results) {
         const pageData = page as any;
         
         const circleRelations = pageData.properties.Circle?.relation || [];
-        let circleId = 1; // Default to first organization's first circle
+        let circleId = fallbackCircleId; // Default to first available circle ID
         
         if (circleRelations.length > 0) {
           // Try to find matching circle by name instead of generated ID
