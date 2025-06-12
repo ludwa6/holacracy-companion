@@ -52,104 +52,13 @@ export default function Dashboard() {
 
 
 
-  const mockActivities = [
-    {
-      id: 1,
-      type: "role_added",
-      title: "New role Content Creator added to Marketing Circle",
-      timeAgo: "2 hours ago",
-      icon: Plus,
-      iconColor: "text-primary",
-      iconBg: "bg-primary/10",
-    },
-    {
-      id: 2,
-      type: "tension_raised",
-      title: "Tension raised: \"Need clearer customer feedback process\"",
-      timeAgo: "5 hours ago",
-      icon: AlertTriangle,
-      iconColor: "text-warning",
-      iconBg: "bg-warning/10",
-    },
-    {
-      id: 3,
-      type: "meeting_completed",
-      title: "Governance meeting completed for Operations Circle",
-      timeAgo: "1 day ago",
-      icon: CheckCircle,
-      iconColor: "text-success",
-      iconBg: "bg-success/10",
-    },
-    {
-      id: 4,
-      type: "policy_updated",
-      title: "Policy updated: \"Remote Work Guidelines\"",
-      timeAgo: "2 days ago",
-      icon: Edit,
-      iconColor: "text-secondary-app",
-      iconBg: "bg-secondary-app/10",
-    },
-  ];
+  // Query real tensions data
+  const { data: tensions = [], isLoading: tensionsLoading } = useQuery({
+    queryKey: ["/api/organizations/1/tensions"],
+    enabled: true,
+  });
 
-  const mockTensions = [
-    {
-      id: 1,
-      title: "Need clearer customer feedback process",
-      description: "The current customer feedback collection is inconsistent across teams, leading to missed opportunities for improvement.",
-      priority: "high",
-      raisedBy: "Sarah Chen",
-      circle: "Marketing",
-      timeAgo: "3 days ago",
-    },
-    {
-      id: 2,
-      title: "Role clarity needed for DevOps responsibilities",
-      description: "There's overlap between Operations and Technology circles regarding server maintenance and deployment processes.",
-      priority: "medium",
-      raisedBy: "Mike Rodriguez",
-      circle: "Technology",
-      timeAgo: "1 week ago",
-    },
-    {
-      id: 3,
-      title: "Budget approval process too slow",
-      description: "Current budget approval workflow is causing delays in critical business decisions and vendor payments.",
-      priority: "urgent",
-      raisedBy: "David Kim",
-      circle: "Operations",
-      timeAgo: "2 days ago",
-    },
-  ];
 
-  const mockMeetings = [
-    {
-      id: 1,
-      title: "Marketing Circle Governance",
-      scheduledDate: "Tomorrow",
-      time: "2:00 PM - 3:30 PM",
-      participants: 6,
-      tensions: 3,
-      status: "scheduled",
-    },
-    {
-      id: 2,
-      title: "Technology Circle Governance",
-      scheduledDate: "Friday",
-      time: "10:00 AM - 11:00 AM",
-      participants: 4,
-      tensions: 2,
-      status: "scheduled",
-    },
-    {
-      id: 3,
-      title: "Operations Circle Governance",
-      scheduledDate: "Next Week",
-      time: "3:00 PM - 4:00 PM",
-      participants: 7,
-      tensions: 1,
-      status: "scheduled",
-    },
-  ];
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -184,7 +93,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Active Circles</p>
-                  <p className="text-3xl font-bold text-gray-900">{stats.circleCount}</p>
+                  <p className="text-3xl font-bold text-gray-900">{statsLoading ? '...' : (stats as any).circleCount}</p>
                 </div>
                 <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
                   <Building className="h-6 w-6 text-primary" />
@@ -202,7 +111,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Defined Roles</p>
-                  <p className="text-3xl font-bold text-gray-900">{stats.roleCount}</p>
+                  <p className="text-3xl font-bold text-gray-900">{statsLoading ? '...' : (stats as any).roleCount}</p>
                 </div>
                 <div className="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center">
                   <Users className="h-6 w-6 text-success" />
@@ -220,7 +129,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Open Tensions</p>
-                  <p className="text-3xl font-bold text-gray-900">{stats.openTensionCount}</p>
+                  <p className="text-3xl font-bold text-gray-900">{statsLoading ? '...' : (stats as any).openTensionCount}</p>
                 </div>
                 <div className="w-12 h-12 bg-warning/10 rounded-lg flex items-center justify-center">
                   <AlertTriangle className="h-6 w-6 text-warning" />
@@ -329,19 +238,10 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {mockActivities.map((activity) => (
-                  <div key={activity.id} className="flex items-start space-x-3">
-                    <div
-                      className={`w-8 h-8 ${activity.iconBg} rounded-full flex items-center justify-center mt-1`}
-                    >
-                      <activity.icon className={`h-4 w-4 ${activity.iconColor}`} />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm text-gray-900">{activity.title}</p>
-                      <p className="text-xs text-gray-500 mt-1">{activity.timeAgo}</p>
-                    </div>
-                  </div>
-                ))}
+                <div className="text-center py-8 text-gray-500">
+                  <Clock className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                  <p>Activity tracking coming soon</p>
+                </div>
               </div>
               <Button variant="outline" className="w-full mt-4">
                 View All Activity
@@ -364,25 +264,25 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {mockTensions.map((tension) => (
+                {tensions.slice(0, 3).map((tension: any) => (
                   <div key={tension.id} className="border border-gray-200 rounded-lg p-4">
                     <div className="flex items-start justify-between mb-2">
                       <h4 className="font-medium text-gray-900 flex-1">{tension.title}</h4>
-                      <Badge className={`ml-2 ${getPriorityColor(tension.priority)}`}>
-                        {tension.priority}
+                      <Badge className={`ml-2 ${getPriorityColor(tension.priority || 'medium')}`}>
+                        {tension.priority || 'medium'}
                       </Badge>
                     </div>
                     <p className="text-sm text-gray-600 mb-3">{tension.description}</p>
                     <div className="flex items-center justify-between text-sm">
                       <div className="flex items-center space-x-4">
                         <span className="text-gray-500">
-                          Raised by: <strong>{tension.raisedBy}</strong>
+                          Status: <strong>{tension.status}</strong>
                         </span>
                         <span className="text-gray-500">
-                          Circle: <strong>{tension.circle}</strong>
+                          Circle: <strong>{tension.circleId || 'Unknown'}</strong>
                         </span>
                       </div>
-                      <span className="text-gray-500">{tension.timeAgo}</span>
+                      <span className="text-gray-500">{tension.createdAt ? new Date(tension.createdAt).toLocaleDateString() : 'Recently'}</span>
                     </div>
                   </div>
                 ))}
