@@ -50,26 +50,7 @@ export default function Dashboard() {
     enabled: true,
   });
 
-  const mockSubCircles = [
-    {
-      id: 2,
-      name: "Marketing Circle",
-      roleCount: 6,
-      hasOpenTensions: true,
-    },
-    {
-      id: 3,
-      name: "Operations Circle",
-      roleCount: 8,
-      hasOpenTensions: false,
-    },
-    {
-      id: 4,
-      name: "Technology Circle",
-      roleCount: 5,
-      hasOpenTensions: false,
-    },
-  ];
+
 
   const mockActivities = [
     {
@@ -285,7 +266,7 @@ export default function Dashboard() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {mockCircles.map((circle) => (
+                  {circles.map((circle: any) => (
                     <div key={circle.id} className="border border-gray-200 rounded-lg p-4">
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center space-x-3">
@@ -295,18 +276,18 @@ export default function Dashboard() {
                           <div>
                             <h4 className="font-medium text-gray-900">{circle.name}</h4>
                             <p className="text-sm text-gray-500">
-                              {circle.roleCount} roles • {circle.subCircleCount} sub-circles
+                              {circle.purpose || 'No purpose defined'}
                             </p>
                           </div>
                         </div>
                         <Badge variant="secondary" className="bg-success/10 text-success">
-                          Active
+                          {circle.isActive ? 'Active' : 'Inactive'}
                         </Badge>
                       </div>
 
                       {/* Sub-circles */}
                       <div className="ml-11 space-y-2">
-                        {mockSubCircles.map((subCircle) => (
+                        {circles.filter((subCircle: any) => subCircle.parentCircleId === circle.id).map((subCircle: any) => (
                           <div
                             key={subCircle.id}
                             className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
@@ -320,18 +301,14 @@ export default function Dashboard() {
                                   {subCircle.name}
                                 </h5>
                                 <p className="text-xs text-gray-500">
-                                  {subCircle.roleCount} roles
+                                  {subCircle.purpose || 'Sub-circle'}
                                 </p>
                               </div>
                             </div>
                             <div className="flex items-center space-x-2">
                               <span
-                                className={`w-2 h-2 rounded-full ${
-                                  subCircle.hasOpenTensions ? "bg-warning" : "bg-success"
-                                }`}
-                                title={
-                                  subCircle.hasOpenTensions ? "Has open tensions" : "All good"
-                                }
+                                className={`w-2 h-2 rounded-full bg-success`}
+                                title="Active sub-circle"
                               />
                               <ChevronRight className="h-4 w-4 text-gray-400" />
                             </div>
@@ -425,36 +402,36 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {mockMeetings.map((meeting) => (
+                {meetings.slice(0, 3).map((meeting: any) => (
                   <div key={meeting.id} className="border border-gray-200 rounded-lg p-4">
                     <div className="flex items-center justify-between mb-3">
                       <h4 className="font-medium text-gray-900">{meeting.title}</h4>
                       <Badge
                         className={
-                          meeting.scheduledDate === "Tomorrow"
+                          meeting.status === "scheduled"
                             ? "bg-primary/10 text-primary"
                             : "bg-gray-100 text-gray-600"
                         }
                       >
-                        {meeting.scheduledDate}
+                        {meeting.status || 'Scheduled'}
                       </Badge>
                     </div>
                     <div className="space-y-2 text-sm text-gray-600">
                       <div className="flex items-center space-x-2">
                         <Clock className="h-4 w-4 text-gray-400" />
-                        <span>{meeting.time}</span>
+                        <span>{meeting.scheduledDate ? new Date(meeting.scheduledDate).toLocaleDateString() : 'Date TBD'}</span>
                       </div>
                       <div className="flex items-center space-x-2">
                         <User className="h-4 w-4 text-gray-400" />
-                        <span>{meeting.participants} participants</span>
+                        <span>{meeting.participantCount || 0} participants</span>
                       </div>
                       <div className="flex items-center space-x-2">
                         <List className="h-4 w-4 text-gray-400" />
-                        <span>{meeting.tensions} tensions to process</span>
+                        <span>{meeting.tensionCount || 0} tensions to process</span>
                       </div>
                     </div>
                     <div className="mt-3 flex space-x-2">
-                      {meeting.scheduledDate === "Tomorrow" ? (
+                      {meeting.status === "scheduled" ? (
                         <Button className="flex-1" size="sm">
                           Join Meeting
                         </Button>
