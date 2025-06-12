@@ -50,11 +50,15 @@ export default function Dashboard() {
     enabled: true,
   });
 
-
-
-  // Query real tensions data
+  // Query real tensions data for Recent Activity
   const { data: tensions = [], isLoading: tensionsLoading } = useQuery({
     queryKey: ["/api/organizations/1/tensions"],
+    enabled: true,
+  });
+
+  // Query real roles data
+  const { data: roles = [], isLoading: rolesLoading } = useQuery({
+    queryKey: ["/api/organizations/1/roles"],
     enabled: true,
   });
 
@@ -235,10 +239,66 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <div className="text-center py-8 text-gray-500">
-                  <Clock className="h-8 w-8 mx-auto mb-2 text-gray-400" />
-                  <p>Activity tracking coming soon</p>
-                </div>
+                {/* Show most recent tensions */}
+                {(tensions as any[]).slice(0, 3).map((tension: any) => (
+                  <div key={tension.id} className="flex items-start space-x-3 p-3 border border-gray-100 rounded-lg">
+                    <div className="w-6 h-6 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                      <AlertTriangle className="h-3 w-3 text-orange-600" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        {tension.title}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {tension.description && tension.description.length > 50 
+                          ? `${tension.description.substring(0, 50)}...` 
+                          : tension.description || 'No description'}
+                      </p>
+                      <div className="flex items-center space-x-2 mt-1">
+                        <Badge variant={tension.status === 'Open' ? 'destructive' : tension.status === 'In Process' ? 'default' : 'secondary'} className="text-xs">
+                          {tension.status}
+                        </Badge>
+                        <span className="text-xs text-gray-400">
+                          {tension.createdAt ? new Date(tension.createdAt).toLocaleDateString() : 'No date'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                
+                {/* Show recent meetings */}
+                {(meetings as any[]).slice(0, 2).map((meeting: any) => (
+                  <div key={meeting.id} className="flex items-start space-x-3 p-3 border border-gray-100 rounded-lg">
+                    <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                      <Calendar className="h-3 w-3 text-blue-600" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        {meeting.title}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {meeting.purpose && meeting.purpose.length > 50 
+                          ? `${meeting.purpose.substring(0, 50)}...` 
+                          : meeting.purpose || 'No purpose defined'}
+                      </p>
+                      <div className="flex items-center space-x-2 mt-1">
+                        <Badge variant={meeting.status === 'Scheduled' ? 'default' : 'secondary'} className="text-xs">
+                          {meeting.status}
+                        </Badge>
+                        <span className="text-xs text-gray-400">
+                          {meeting.scheduledAt ? new Date(meeting.scheduledAt).toLocaleDateString() : 'No date'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                
+                {(tensions as any[]).length === 0 && (meetings as any[]).length === 0 && (
+                  <div className="text-center py-8 text-gray-500">
+                    <Clock className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                    <p>No recent activity</p>
+                  </div>
+                )}
               </div>
               <Button variant="outline" className="w-full mt-4">
                 View All Activity
