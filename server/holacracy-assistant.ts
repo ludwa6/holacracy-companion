@@ -56,6 +56,21 @@ export class HolacracyAssistant {
     }).slice(0, 8);
   }
 
+  async answerQuestion(question: string): Promise<{ answer: string; constitutionSections: any[] }> {
+    const result = this.constitutionSearcher.answerQuestion(question);
+    
+    return {
+      answer: result.answer,
+      constitutionSections: result.relevantSections.map(section => ({
+        article: section.article,
+        section: section.section,
+        title: section.title,
+        content: section.content,
+        subsections: section.subsections
+      }))
+    };
+  }
+
   private analyzeTensions(tensions: any[]): AssistantTip[] {
     const tips: AssistantTip[] = [];
     
@@ -64,6 +79,7 @@ export class HolacracyAssistant {
     const inProcessTensions = tensions.filter(t => t.status === 'In Process');
     
     if (openTensions.length > 5) {
+      const governanceSection = this.constitutionSearcher.findExactReference('3.1');
       tips.push({
         id: 'too-many-open-tensions',
         category: 'tensions',
@@ -76,6 +92,7 @@ export class HolacracyAssistant {
           'Consider if some tensions need to be broken down into smaller, actionable items'
         ],
         constitutionReference: 'Article 3.1 - Governance Process Purpose',
+        constitutionText: governanceSection?.content || '',
         relevantData: { openCount: openTensions.length }
       });
     }

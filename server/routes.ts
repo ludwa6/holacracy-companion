@@ -424,6 +424,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Constitution Q&A endpoint
+  app.post("/api/constitution/ask", isAuthenticated, async (req: any, res) => {
+    try {
+      const { question } = req.body;
+      
+      if (!question || typeof question !== 'string') {
+        return res.status(400).json({ message: "Question is required" });
+      }
+      
+      const assistant = new HolacracyAssistant(storage);
+      const result = await assistant.answerQuestion(question);
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Error answering Constitution question:", error);
+      res.status(500).json({ message: "Failed to answer question" });
+    }
+  });
+
   app.get("/api/organizations/:orgId/tensions", isAuthenticated, async (req: any, res) => {
     try {
       const organizationId = parseInt(req.params.orgId);

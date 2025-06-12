@@ -1,8 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { apiRequest } from "@/lib/queryClient";
 import { 
   Lightbulb, 
   ChevronDown, 
@@ -12,7 +14,9 @@ import {
   Calendar, 
   AlertTriangle,
   Settings,
-  Target
+  Target,
+  Send,
+  MessageSquare
 } from "lucide-react";
 import { useState } from "react";
 
@@ -24,6 +28,7 @@ interface AssistantTip {
   description: string;
   actionItems: string[];
   constitutionReference?: string;
+  constitutionText?: string;
   relevantData?: any;
 }
 
@@ -53,11 +58,27 @@ const priorityColors = {
 
 export function AIAssistant({ organizationId = 1 }: { organizationId?: number }) {
   const [expandedTips, setExpandedTips] = useState<Set<string>>(new Set());
+  const [question, setQuestion] = useState("");
+  const [showQuestionForm, setShowQuestionForm] = useState(false);
+  const [questionResult, setQuestionResult] = useState<any>(null);
+  const queryClient = useQueryClient();
 
   const { data: tips = [], isLoading, error } = useQuery({
     queryKey: [`/api/organizations/${organizationId}/ai-tips`],
     enabled: true,
     refetchInterval: 5 * 60 * 1000, // Refresh every 5 minutes
+  });
+
+  const askQuestionMutation = useMutation({
+    mutationFn: async (question: string) => {
+      return await apiRequest("/api/constitution/ask", "POST", { question });
+    },
+    onSuccess: (data) => {
+      setQuestionResult(data);
+    },
+    onError: (error) => {
+      console.error("Error asking question:", error);
+    },
   });
 
   const toggleTip = (tipId: string) => {
@@ -68,6 +89,20 @@ export function AIAssistant({ organizationId = 1 }: { organizationId?: number })
       newExpanded.add(tipId);
     }
     setExpandedTips(newExpanded);
+  };
+
+  const handleAskQuestion = () => {
+    if (question.trim()) {
+      askQuestionMutation.mutate(question.trim());
+      setQuestion("");
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleAskQuestion();
+    }
   };
 
   if (isLoading) {
