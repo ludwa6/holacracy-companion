@@ -1,4 +1,5 @@
 import type { IStorage } from "./storage";
+import { ConstitutionSearcher, HOLACRACY_CONSTITUTION } from "./holacracy-constitution";
 
 export interface AssistantTip {
   id: string;
@@ -8,11 +9,16 @@ export interface AssistantTip {
   description: string;
   actionItems: string[];
   constitutionReference?: string;
+  constitutionText?: string;
   relevantData?: any;
 }
 
 export class HolacracyAssistant {
-  constructor(private storage: IStorage) {}
+  private constitutionSearcher: ConstitutionSearcher;
+  
+  constructor(private storage: IStorage) {
+    this.constitutionSearcher = new ConstitutionSearcher();
+  }
 
   async generatePersonalizedTips(organizationId: number, userId: string): Promise<AssistantTip[]> {
     const tips: AssistantTip[] = [];
