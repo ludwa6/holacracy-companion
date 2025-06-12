@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
@@ -29,6 +30,14 @@ const navigation = [
 export default function Sidebar() {
   const [location] = useLocation();
   const { user } = useAuth();
+
+  // Query real tension count for sidebar badge
+  const { data: tensions = [] } = useQuery({
+    queryKey: ["/api/organizations/1/tensions"],
+    enabled: true,
+  });
+
+  const openTensionCount = (tensions as any[]).filter((t: any) => t.status === 'Open').length;
 
   const handleLogout = () => {
     window.location.href = "/api/logout";
@@ -88,9 +97,9 @@ export default function Sidebar() {
               >
                 <item.icon className="h-4 w-4" />
                 <span>{item.name}</span>
-                {item.name === "Tensions" && (
+                {item.name === "Tensions" && openTensionCount > 0 && (
                   <span className="ml-auto bg-warning text-white text-xs px-2 py-1 rounded-full">
-                    3
+                    {openTensionCount}
                   </span>
                 )}
               </a>

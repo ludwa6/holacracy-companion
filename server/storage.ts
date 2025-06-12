@@ -420,7 +420,7 @@ export class DatabaseStorage implements IStorage {
       .select({ count: tensions.id })
       .from(tensions)
       .innerJoin(circles, eq(tensions.circleId, circles.id))
-      .where(and(eq(circles.organizationId, organizationId), eq(tensions.status, 'open')));
+      .where(and(eq(circles.organizationId, organizationId), eq(tensions.status, 'Open')));
     
     const upcomingMeetingCountQuery = db
       .select({ count: meetings.id })

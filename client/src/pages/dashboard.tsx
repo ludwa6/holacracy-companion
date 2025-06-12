@@ -100,8 +100,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="mt-4 flex items-center text-sm">
-                <span className="text-success">+2</span>
-                <span className="text-gray-500 ml-2">from last month</span>
+                <span className="text-gray-500">Active organizational circles</span>
               </div>
             </CardContent>
           </Card>
@@ -118,8 +117,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="mt-4 flex items-center text-sm">
-                <span className="text-success">+5</span>
-                <span className="text-gray-500 ml-2">from last month</span>
+                <span className="text-gray-500">Total defined roles</span>
               </div>
             </CardContent>
           </Card>
@@ -136,8 +134,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="mt-4 flex items-center text-sm">
-                <span className="text-warning">-3</span>
-                <span className="text-gray-500 ml-2">from last week</span>
+                <span className="text-gray-500">Tensions awaiting processing</span>
               </div>
             </CardContent>
           </Card>
