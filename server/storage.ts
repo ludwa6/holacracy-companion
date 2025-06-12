@@ -429,7 +429,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(circles.organizationId, organizationId),
-          eq(meetings.status, 'scheduled')
+          eq(meetings.status, 'Scheduled')
         )
       );
 

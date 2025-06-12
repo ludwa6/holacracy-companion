@@ -316,7 +316,7 @@ export default function Dashboard() {
                     <div className="space-y-2 text-sm text-gray-600">
                       <div className="flex items-center space-x-2">
                         <Clock className="h-4 w-4 text-gray-400" />
-                        <span>{meeting.scheduledDate ? new Date(meeting.scheduledDate).toLocaleDateString() : 'Date TBD'}</span>
+                        <span>{meeting.scheduledAt ? new Date(meeting.scheduledAt).toLocaleDateString() : 'Date TBD'}</span>
                       </div>
                       <div className="flex items-center space-x-2">
                         <User className="h-4 w-4 text-gray-400" />
