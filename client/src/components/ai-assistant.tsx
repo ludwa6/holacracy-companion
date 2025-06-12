@@ -71,7 +71,8 @@ export function AIAssistant({ organizationId = 1 }: { organizationId?: number })
 
   const askQuestionMutation = useMutation({
     mutationFn: async (question: string) => {
-      return await apiRequest("/api/constitution/ask", "POST", { question });
+      const response = await apiRequest("POST", "/api/constitution/ask", { question });
+      return await response.json();
     },
     onSuccess: (data) => {
       setQuestionResult(data);
