@@ -27,25 +27,28 @@ export default function Dashboard() {
   const [isNewTensionOpen, setIsNewTensionOpen] = useState(false);
   const [isStorageModeOpen, setIsStorageModeOpen] = useState(false);
 
-  // For now, we'll use mock data since we need an organization context
-  // In a real implementation, this would come from organization selection
-  const mockStats = {
-    circleCount: 12,
-    roleCount: 47,
-    openTensionCount: 8,
-    upcomingMeetingCount: 3,
-  };
+  // Query real dashboard statistics from the database
+  const { data: stats = {
+    circleCount: 0,
+    roleCount: 0,
+    openTensionCount: 0,
+    upcomingMeetingCount: 0,
+  }, isLoading: statsLoading } = useQuery({
+    queryKey: ["/api/organizations/1/dashboard-stats"],
+    enabled: true,
+  });
 
-  const mockCircles = [
-    {
-      id: 1,
-      name: "General Company Circle",
-      roleCount: 4,
-      subCircleCount: 3,
-      status: "active",
-      hasOpenTensions: false,
-    },
-  ];
+  // Query real circles data
+  const { data: circles = [], isLoading: circlesLoading } = useQuery({
+    queryKey: ["/api/organizations/1/circles"],
+    enabled: true,
+  });
+
+  // Query real meetings data
+  const { data: meetings = [], isLoading: meetingsLoading } = useQuery({
+    queryKey: ["/api/organizations/1/meetings"],
+    enabled: true,
+  });
 
   const mockSubCircles = [
     {
@@ -200,7 +203,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Active Circles</p>
-                  <p className="text-3xl font-bold text-gray-900">{mockStats.circleCount}</p>
+                  <p className="text-3xl font-bold text-gray-900">{stats.circleCount}</p>
                 </div>
                 <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
                   <Building className="h-6 w-6 text-primary" />
@@ -218,7 +221,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Defined Roles</p>
-                  <p className="text-3xl font-bold text-gray-900">{mockStats.roleCount}</p>
+                  <p className="text-3xl font-bold text-gray-900">{stats.roleCount}</p>
                 </div>
                 <div className="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center">
                   <Users className="h-6 w-6 text-success" />
@@ -236,7 +239,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Open Tensions</p>
-                  <p className="text-3xl font-bold text-gray-900">{mockStats.openTensionCount}</p>
+                  <p className="text-3xl font-bold text-gray-900">{stats.openTensionCount}</p>
                 </div>
                 <div className="w-12 h-12 bg-warning/10 rounded-lg flex items-center justify-center">
                   <AlertTriangle className="h-6 w-6 text-warning" />
