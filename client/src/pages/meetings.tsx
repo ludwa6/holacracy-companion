@@ -312,8 +312,8 @@ export default function Meetings() {
                     onStatusUpdate={handleStatusUpdate}
                     getStatusColor={getStatusColor}
                     circleName={circleName}
-                    participantCount={3}
-                    tensionCount={2}
+                    participantCount={0}
+                    tensionCount={0}
                   />
                 );
               })
@@ -343,8 +343,8 @@ export default function Meetings() {
                     onStatusUpdate={handleStatusUpdate}
                     getStatusColor={getStatusColor}
                     circleName={circleName}
-                    participantCount={3}
-                    tensionCount={2}
+                    participantCount={0}
+                    tensionCount={0}
                   />
                 );
               })
@@ -374,8 +374,8 @@ export default function Meetings() {
                     onStatusUpdate={handleStatusUpdate}
                     getStatusColor={getStatusColor}
                     circleName={circleName}
-                    participantCount={3}
-                    tensionCount={2}
+                    participantCount={0}
+                    tensionCount={0}
                   />
                 );
               })
@@ -405,8 +405,8 @@ export default function Meetings() {
                     onStatusUpdate={handleStatusUpdate}
                     getStatusColor={getStatusColor}
                     circleName={circleName}
-                    participantCount={3}
-                    tensionCount={2}
+                    participantCount={0}
+                    tensionCount={0}
                   />
                 );
               })

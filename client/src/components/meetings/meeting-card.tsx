@@ -211,11 +211,11 @@ export function MeetingCard({
             </div>
           </div>
 
-          {/* Meeting Notes (if completed) */}
-          {meeting.notes && meeting.status === "completed" && (
+          {/* Meeting Notes (show for all meetings if available) */}
+          {meeting.notes && (
             <div className="p-3 bg-gray-50 rounded-lg">
               <h4 className="font-medium text-sm mb-2">Meeting Notes</h4>
-              <p className="text-sm text-gray-600 line-clamp-3">{meeting.notes}</p>
+              <p className="text-sm text-gray-600">{meeting.notes}</p>
             </div>
           )}
 
