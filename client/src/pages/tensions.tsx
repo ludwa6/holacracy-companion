@@ -314,14 +314,21 @@ export default function Tensions() {
                 </CardContent>
               </Card>
             ) : (
-              openTensions.map((tension: any) => (
-                <TensionCard
-                  key={tension.id}
-                  tension={tension}
-                  onStatusUpdate={handleStatusUpdate}
-                  getPriorityColor={getPriorityColor}
-                />
-              ))
+              openTensions.map((tension: any) => {
+                const circle = circles.find((c: any) => c.id === tension.circleId);
+                const circleName = circle?.name || "Unknown Circle";
+                
+                return (
+                  <TensionCard
+                    key={tension.id}
+                    tension={tension}
+                    onStatusUpdate={handleStatusUpdate}
+                    getPriorityColor={getPriorityColor}
+                    raisedByName="Current User"
+                    circleName={circleName}
+                  />
+                );
+              })
             )}
           </TabsContent>
 
@@ -337,14 +344,21 @@ export default function Tensions() {
                 </CardContent>
               </Card>
             ) : (
-              processingTensions.map((tension: any) => (
-                <TensionCard
-                  key={tension.id}
-                  tension={tension}
-                  onStatusUpdate={handleStatusUpdate}
-                  getPriorityColor={getPriorityColor}
-                />
-              ))
+              processingTensions.map((tension: any) => {
+                const circle = circles.find((c: any) => c.id === tension.circleId);
+                const circleName = circle?.name || "Unknown Circle";
+                
+                return (
+                  <TensionCard
+                    key={tension.id}
+                    tension={tension}
+                    onStatusUpdate={handleStatusUpdate}
+                    getPriorityColor={getPriorityColor}
+                    raisedByName="Current User"
+                    circleName={circleName}
+                  />
+                );
+              })
             )}
           </TabsContent>
 
@@ -360,14 +374,21 @@ export default function Tensions() {
                 </CardContent>
               </Card>
             ) : (
-              resolvedTensions.map((tension: any) => (
-                <TensionCard
-                  key={tension.id}
-                  tension={tension}
-                  onStatusUpdate={handleStatusUpdate}
-                  getPriorityColor={getPriorityColor}
-                />
-              ))
+              resolvedTensions.map((tension: any) => {
+                const circle = circles.find((c: any) => c.id === tension.circleId);
+                const circleName = circle?.name || "Unknown Circle";
+                
+                return (
+                  <TensionCard
+                    key={tension.id}
+                    tension={tension}
+                    onStatusUpdate={handleStatusUpdate}
+                    getPriorityColor={getPriorityColor}
+                    raisedByName="Current User"
+                    circleName={circleName}
+                  />
+                );
+              })
             )}
           </TabsContent>
 
@@ -383,14 +404,21 @@ export default function Tensions() {
                 </CardContent>
               </Card>
             ) : (
-              closedTensions.map((tension: any) => (
-                <TensionCard
-                  key={tension.id}
-                  tension={tension}
-                  onStatusUpdate={handleStatusUpdate}
-                  getPriorityColor={getPriorityColor}
-                />
-              ))
+              closedTensions.map((tension: any) => {
+                const circle = circles.find((c: any) => c.id === tension.circleId);
+                const circleName = circle?.name || "Unknown Circle";
+                
+                return (
+                  <TensionCard
+                    key={tension.id}
+                    tension={tension}
+                    onStatusUpdate={handleStatusUpdate}
+                    getPriorityColor={getPriorityColor}
+                    raisedByName="Current User"
+                    circleName={circleName}
+                  />
+                );
+              })
             )}
           </TabsContent>
         </Tabs>
