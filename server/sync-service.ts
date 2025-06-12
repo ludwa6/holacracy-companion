@@ -358,12 +358,19 @@ export class SyncService {
           console.log(`Using fallback circle ID ${fallbackCircleId} for tension`);
         }
 
+        // Normalize status and priority values to match frontend expectations
+        const rawStatus = pageData.properties.Status?.select?.name || "open";
+        const rawPriority = pageData.properties.Priority?.select?.name || "medium";
+        
+        const normalizedStatus = rawStatus === "In Process" ? "processing" : rawStatus.toLowerCase();
+        const normalizedPriority = rawPriority.toLowerCase();
+
         const tensionData = {
           title: pageData.properties.Title?.title?.[0]?.plain_text || "Untitled Tension",
           description: pageData.properties.Description?.rich_text?.[0]?.plain_text || null,
           type: pageData.properties.Type?.select?.name || "governance",
-          status: pageData.properties.Status?.select?.name || "open",
-          priority: pageData.properties.Priority?.select?.name || "medium",
+          status: normalizedStatus,
+          priority: normalizedPriority,
           circleId: circleId,
           raisedByUserId: "43332044", // Current user
         };
