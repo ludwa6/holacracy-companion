@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { HolacracyAssistant } from "./holacracy-assistant";
 import { syncService } from "./sync-service";
 import {
   insertOrganizationSchema,
@@ -399,6 +400,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error creating tension:", error);
       res.status(400).json({ message: "Failed to create tension" });
+    }
+  });
+
+  // AI Assistant endpoint
+  app.get("/api/organizations/:orgId/ai-tips", isAuthenticated, async (req: any, res) => {
+    try {
+      const organizationId = parseInt(req.params.orgId);
+      const userId = req.user.claims.sub;
+      
+      const isMember = await storage.isOrganizationMember(organizationId, userId);
+      if (!isMember) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const assistant = new HolacracyAssistant(storage);
+      const tips = await assistant.generatePersonalizedTips(organizationId, userId);
+      
+      res.json(tips);
+    } catch (error) {
+      console.error("Error generating AI tips:", error);
+      res.status(500).json({ message: "Failed to generate AI tips" });
     }
   });
 

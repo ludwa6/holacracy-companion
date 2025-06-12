@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import Header from "@/components/layout/header";
 import { NewTensionDialog } from "@/components/dialogs/new-tension-dialog";
 import { StorageModeDialog } from "@/components/dialogs/storage-mode-dialog";
+import { AIAssistant } from "@/components/ai-assistant";
 import { useState } from "react";
 import {
   Building,
@@ -159,6 +160,11 @@ export default function Dashboard() {
               </div>
             </CardContent>
           </Card>
+        </div>
+
+        {/* AI Assistant - Full Width */}
+        <div className="mb-8">
+          <AIAssistant organizationId={1} />
         </div>
 
         {/* Organization Structure Overview & Recent Activity */}
