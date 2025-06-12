@@ -394,26 +394,53 @@ export class SyncService {
   // Sync meetings from Notion
   private async syncMeetings(): Promise<void> {
     try {
+      console.log('Looking for Meetings database...');
       const meetingsDb = await findDatabaseByTitle("Meetings");
       if (!meetingsDb) {
         console.log('Meetings database not found in Notion');
         return;
       }
 
+      console.log(`Found Meetings database (${meetingsDb.id}), querying...`);
       const response = await notion.databases.query({ database_id: meetingsDb.id });
+      console.log(`Found ${response.results.length} meetings in Notion`);
+      
+      // Get all existing circles to map Notion IDs to PostgreSQL IDs
+      const existingCircles = await this.dbStorage.getCirclesByOrganization(1);
       
       for (const page of response.results) {
         const pageData = page as any;
         
         const circleRelations = pageData.properties.Circle?.relation || [];
-        let circleId = 1;
+        let circleId = 1; // Default to first organization's first circle
         
         if (circleRelations.length > 0) {
-          circleId = this.generateIdFromNotionId(circleRelations[0].id);
+          // Try to find matching circle by name instead of generated ID
+          const circleNotionId = circleRelations[0].id;
+          
+          // Get the circle name from Notion to match with PostgreSQL
+          try {
+            const circlePageResponse = await notion.pages.retrieve({ page_id: circleNotionId });
+            const circlePage = circlePageResponse as any;
+            const circleName = circlePage.properties.Title?.title?.[0]?.plain_text || circlePage.properties.Name?.title?.[0]?.plain_text;
+            
+            if (circleName) {
+              const matchingCircle = existingCircles.find(c => c.name.toLowerCase().trim() === circleName.toLowerCase().trim());
+              if (matchingCircle) {
+                circleId = matchingCircle.id;
+                console.log(`Mapped meeting to circle: ${circleName} (ID: ${circleId})`);
+              }
+            }
+          } catch (circleError) {
+            console.error('Error fetching circle details:', circleError);
+          }
         }
 
-        const scheduledDate = pageData.properties.Date?.date?.start;
-        if (!scheduledDate) continue;
+        const scheduledDate = pageData.properties.Date?.date?.start || pageData.properties.ScheduledAt?.date?.start;
+        if (!scheduledDate) {
+          console.log(`Skipping meeting without date: ${pageData.properties.Title?.title?.[0]?.plain_text}`);
+          continue;
+        }
 
         const meetingData = {
           title: pageData.properties.Title?.title?.[0]?.plain_text || "Untitled Meeting",
@@ -421,19 +448,20 @@ export class SyncService {
           scheduledAt: new Date(scheduledDate),
           facilitatorUserId: null,
           secretaryUserId: null,
-          status: pageData.properties.Status?.select?.name || "Scheduled",
-          meetingType: pageData.properties.Type?.select?.name || "Tactical",
+          status: pageData.properties.Status?.select?.name || "scheduled",
+          meetingType: pageData.properties.Type?.select?.name || "tactical",
           notes: pageData.properties.Notes?.rich_text?.[0]?.plain_text || null,
         };
 
         try {
-          await this.dbStorage.createMeeting(meetingData);
+          const newMeeting = await this.dbStorage.createMeeting(meetingData);
+          console.log(`Created meeting: ${meetingData.title} (ID: ${newMeeting.id})`);
         } catch (error) {
-          console.log(`Meeting ${meetingData.title} might already exist`);
+          console.error(`Failed to create meeting ${meetingData.title}:`, error);
         }
       }
       
-      console.log('Meetings synced');
+      console.log(`Meetings sync completed - processed ${response.results.length} items`);
     } catch (error) {
       console.error('Failed to sync meetings:', error);
     }
@@ -442,27 +470,51 @@ export class SyncService {
   // Sync policies from Notion
   private async syncPolicies(): Promise<void> {
     try {
+      console.log('Looking for Policies database...');
       const policiesDb = await findDatabaseByTitle("Policies");
       if (!policiesDb) {
         console.log('Policies database not found in Notion');
         return;
       }
 
+      console.log(`Found Policies database (${policiesDb.id}), querying...`);
       const response = await notion.databases.query({ database_id: policiesDb.id });
+      console.log(`Found ${response.results.length} policies in Notion`);
+      
+      // Get all existing circles to map Notion IDs to PostgreSQL IDs
+      const existingCircles = await this.dbStorage.getCirclesByOrganization(1);
       
       for (const page of response.results) {
         const pageData = page as any;
         
         const circleRelations = pageData.properties.Circle?.relation || [];
-        let circleId = 1;
+        let circleId = 1; // Default to first organization's first circle
         
         if (circleRelations.length > 0) {
-          circleId = this.generateIdFromNotionId(circleRelations[0].id);
+          // Try to find matching circle by name instead of generated ID
+          const circleNotionId = circleRelations[0].id;
+          
+          // Get the circle name from Notion to match with PostgreSQL
+          try {
+            const circlePageResponse = await notion.pages.retrieve({ page_id: circleNotionId });
+            const circlePage = circlePageResponse as any;
+            const circleName = circlePage.properties.Title?.title?.[0]?.plain_text || circlePage.properties.Name?.title?.[0]?.plain_text;
+            
+            if (circleName) {
+              const matchingCircle = existingCircles.find(c => c.name.toLowerCase().trim() === circleName.toLowerCase().trim());
+              if (matchingCircle) {
+                circleId = matchingCircle.id;
+                console.log(`Mapped policy to circle: ${circleName} (ID: ${circleId})`);
+              }
+            }
+          } catch (circleError) {
+            console.error('Error fetching circle details:', circleError);
+          }
         }
 
         const policyData = {
           title: pageData.properties.Title?.title?.[0]?.plain_text || "Untitled Policy",
-          content: pageData.properties.Content?.rich_text?.[0]?.plain_text || "",
+          content: pageData.properties.Content?.rich_text?.[0]?.plain_text || pageData.properties.Description?.rich_text?.[0]?.plain_text || "",
           circleId: circleId,
           createdByUserId: "43332044", // Current user
           isActive: pageData.properties.Active?.checkbox !== false,
@@ -470,13 +522,14 @@ export class SyncService {
         };
 
         try {
-          await this.dbStorage.createPolicy(policyData);
+          const newPolicy = await this.dbStorage.createPolicy(policyData);
+          console.log(`Created policy: ${policyData.title} (ID: ${newPolicy.id})`);
         } catch (error) {
-          console.log(`Policy ${policyData.title} might already exist`);
+          console.error(`Failed to create policy ${policyData.title}:`, error);
         }
       }
       
-      console.log('Policies synced');
+      console.log(`Policies sync completed - processed ${response.results.length} items`);
     } catch (error) {
       console.error('Failed to sync policies:', error);
     }
