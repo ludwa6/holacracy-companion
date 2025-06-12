@@ -154,8 +154,86 @@ export function AIAssistant({ organizationId = 1 }: { organizationId?: number })
         <p className="text-sm text-gray-600">
           Personalized Holacracy best practices based on your organization's data
         </p>
+        <div className="flex gap-2 mt-3">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowQuestionForm(!showQuestionForm)}
+          >
+            <MessageSquare className="h-4 w-4 mr-2" />
+            Ask Constitution Question
+          </Button>
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
+        {/* Question-asking interface */}
+        {showQuestionForm && (
+          <Card className="bg-blue-50 border-blue-200">
+            <CardContent className="p-4">
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Ask about Holacracy Constitution (e.g., 'What are Lead Link accountabilities?')"
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  className="flex-1"
+                />
+                <Button
+                  onClick={handleAskQuestion}
+                  disabled={!question.trim() || askQuestionMutation.isPending}
+                  size="sm"
+                >
+                  {askQuestionMutation.isPending ? (
+                    <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
+                  ) : (
+                    <Send className="h-4 w-4" />
+                  )}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Question answer display */}
+        {questionResult && (
+          <Card className="bg-green-50 border-green-200">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <MessageSquare className="h-4 w-4 text-green-600" />
+                <span className="font-medium text-green-800">Constitution Answer</span>
+              </div>
+              <p className="text-sm text-green-700 mb-3">{questionResult.answer}</p>
+              
+              {questionResult.constitutionSections?.map((section: any, index: number) => (
+                <div key={index} className="bg-white rounded-lg p-3 mb-2 border border-green-200">
+                  <div className="flex items-center gap-2 mb-2">
+                    <BookOpen className="h-4 w-4 text-green-600" />
+                    <span className="font-medium text-green-800">
+                      Article {section.article}.{section.section} - {section.title}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-700 mb-2">{section.content}</p>
+                  {section.subsections?.map((subsection: any, subIndex: number) => (
+                    <div key={subIndex} className="ml-4 mt-2 p-2 bg-gray-50 rounded">
+                      <h6 className="font-medium text-xs text-gray-800">{subsection.title}</h6>
+                      <p className="text-xs text-gray-600 mt-1">{subsection.content}</p>
+                    </div>
+                  ))}
+                </div>
+              ))}
+              
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setQuestionResult(null)}
+                className="mt-2"
+              >
+                Clear Answer
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
         {tips.length === 0 ? (
           <div className="text-center py-6 text-gray-500">
             <Lightbulb className="h-8 w-8 mx-auto mb-2 text-gray-400" />
@@ -222,7 +300,13 @@ export function AIAssistant({ organizationId = 1 }: { organizationId?: number })
                           <BookOpen className="h-4 w-4 text-gray-500" />
                           <span className="text-sm font-medium text-gray-700">Constitution Reference</span>
                         </div>
-                        <p className="text-sm text-gray-600">{tip.constitutionReference}</p>
+                        <p className="text-sm text-gray-600 mb-2">{tip.constitutionReference}</p>
+                        {tip.constitutionText && (
+                          <div className="bg-white rounded border p-2 mt-2">
+                            <h6 className="font-medium text-xs text-gray-800 mb-1">Exact Constitutional Text:</h6>
+                            <p className="text-xs text-gray-700 italic">{tip.constitutionText}</p>
+                          </div>
+                        )}
                       </div>
                     )}
                     

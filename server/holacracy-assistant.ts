@@ -163,6 +163,7 @@ export class HolacracyAssistant {
     // Check for circles without clear purpose
     const circlesWithoutPurpose = circles.filter(c => !c.purpose || c.purpose.trim().length < 10);
     if (circlesWithoutPurpose.length > 0) {
+      const circleBasicsSection = this.constitutionSearcher.findExactReference('2.1');
       tips.push({
         id: 'undefined-circle-purposes',
         category: 'governance',
@@ -175,6 +176,7 @@ export class HolacracyAssistant {
           'Review purposes regularly to ensure they remain relevant'
         ],
         constitutionReference: 'Article 2.1 - Circle Basics',
+        constitutionText: circleBasicsSection?.content || '',
         relevantData: { undefinedCount: circlesWithoutPurpose.length }
       });
     }
