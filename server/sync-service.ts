@@ -49,11 +49,17 @@ export class SyncService {
     console.log('Starting full sync from Notion to PostgreSQL...');
     
     try {
+      console.log('Step 1: Syncing organizations...');
       await this.syncOrganizations();
+      console.log('Step 2: Syncing circles...');
       await this.syncCircles();
+      console.log('Step 3: Syncing roles...');
       await this.syncRoles();
+      console.log('Step 4: Syncing tensions...');
       await this.syncTensions();
+      console.log('Step 5: Syncing meetings...');
       await this.syncMeetings();
+      console.log('Step 6: Syncing policies...');
       await this.syncPolicies();
       
       console.log('Full sync completed successfully');
@@ -318,42 +324,68 @@ export class SyncService {
   // Sync tensions from Notion
   private async syncTensions(): Promise<void> {
     try {
+      console.log('Looking for Tensions database...');
       const tensionsDb = await findDatabaseByTitle("Tensions");
       if (!tensionsDb) {
         console.log('Tensions database not found in Notion');
         return;
       }
 
+      console.log(`Found Tensions database (${tensionsDb.id}), querying...`);
       const response = await notion.databases.query({ database_id: tensionsDb.id });
+      console.log(`Found ${response.results.length} tensions in Notion`);
+      
+      // Get all existing circles to map Notion IDs to PostgreSQL IDs
+      const existingCircles = await this.dbStorage.getCirclesByOrganization(1);
+      console.log(`Found ${existingCircles.length} circles in PostgreSQL for mapping`);
       
       for (const page of response.results) {
         const pageData = page as any;
         
         const circleRelations = pageData.properties.Circle?.relation || [];
-        let circleId = 1;
+        let circleId = 1; // Default to first organization's first circle
         
         if (circleRelations.length > 0) {
-          circleId = this.generateIdFromNotionId(circleRelations[0].id);
+          // Try to find matching circle by name instead of generated ID
+          const circleNotionId = circleRelations[0].id;
+          
+          // Get the circle name from Notion to match with PostgreSQL
+          try {
+            const circlePageResponse = await notion.pages.retrieve({ page_id: circleNotionId });
+            const circlePage = circlePageResponse as any;
+            const circleName = circlePage.properties.Title?.title?.[0]?.plain_text || circlePage.properties.Name?.title?.[0]?.plain_text;
+            
+            if (circleName) {
+              const matchingCircle = existingCircles.find(c => c.name.toLowerCase().trim() === circleName.toLowerCase().trim());
+              if (matchingCircle) {
+                circleId = matchingCircle.id;
+                console.log(`Mapped tension to circle: ${circleName} (ID: ${circleId})`);
+              }
+            }
+          } catch (circleError) {
+            console.error('Error fetching circle details:', circleError);
+          }
         }
 
         const tensionData = {
           title: pageData.properties.Title?.title?.[0]?.plain_text || "Untitled Tension",
           description: pageData.properties.Description?.rich_text?.[0]?.plain_text || null,
-          type: pageData.properties.Type?.select?.name || null,
-          status: pageData.properties.Status?.select?.name || "Open",
-          priority: pageData.properties.Priority?.select?.name || null,
+          type: pageData.properties.Type?.select?.name || "governance",
+          status: pageData.properties.Status?.select?.name || "open",
+          priority: pageData.properties.Priority?.select?.name || "medium",
           circleId: circleId,
           raisedByUserId: "43332044", // Current user
         };
 
         try {
-          await this.dbStorage.createTension(tensionData);
+          const newTension = await this.dbStorage.createTension(tensionData);
+          console.log(`Created tension: ${tensionData.title} (ID: ${newTension.id})`);
         } catch (error) {
-          console.log(`Tension ${tensionData.title} might already exist`);
+          console.error(`Failed to create tension ${tensionData.title}:`, error);
         }
       }
       
-      console.log('Tensions synced');
+      console.log(`Tensions sync completed - processed ${response.results.length} items`);
     } catch (error) {
       console.error('Failed to sync tensions:', error);
     }
