@@ -256,7 +256,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(circles.organizationId, organizationId))
       .orderBy(desc(tensions.createdAt));
     
-    return result.map(r => r.tension);
+    return result.map(r => ({
+      ...r.tension,
+      raisedByUserId: r.tension.raisedByUserId,
+      circleId: r.tension.circleId,
+      createdAt: r.tension.createdAt,
+      updatedAt: r.tension.updatedAt
+    }));
   }
 
   async getTension(id: number): Promise<Tension | undefined> {
