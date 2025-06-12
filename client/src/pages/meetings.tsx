@@ -35,10 +35,8 @@ export default function Meetings() {
   const { data: meetings = [], isLoading: meetingsLoading } = useQuery({
     queryKey: ["/api/organizations/1/meetings"],
     enabled: true,
+    staleTime: 0, // Force fresh data fetch
   });
-
-  // Debug log to understand meeting data structure
-  console.log("Raw meeting data:", meetings);
 
   // Query circles for filter dropdown
   const { data: circles = [] } = useQuery({

@@ -528,8 +528,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         scheduledAt: meeting.scheduledAt,
         startedAt: meeting.startedAt,
         endedAt: meeting.endedAt,
-        status: meeting.status,
-        meetingType: meeting.meetingType,
+        status: meeting.status?.toLowerCase(), // Normalize status to lowercase
+        meetingType: meeting.meetingType?.toLowerCase(), // Normalize meetingType to lowercase
         notes: meeting.notes,
         createdAt: meeting.createdAt,
         updatedAt: meeting.updatedAt
