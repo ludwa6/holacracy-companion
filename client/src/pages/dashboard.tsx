@@ -143,15 +143,15 @@ export default function Dashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Next Meeting</p>
-                  <p className="text-lg font-bold text-gray-900">Tomorrow</p>
+                  <p className="text-sm font-medium text-gray-600">Upcoming Meetings</p>
+                  <p className="text-3xl font-bold text-gray-900">{statsLoading ? '...' : (stats as any).upcomingMeetingCount}</p>
                 </div>
                 <div className="w-12 h-12 bg-secondary-app/10 rounded-lg flex items-center justify-center">
                   <Calendar className="h-6 w-6 text-secondary-app" />
                 </div>
               </div>
               <div className="mt-4 flex items-center text-sm">
-                <span className="text-gray-500">Marketing Circle</span>
+                <span className="text-gray-500">Scheduled governance meetings</span>
               </div>
             </CardContent>
           </Card>
