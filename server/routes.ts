@@ -21,6 +21,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      const storage = getStorage();
       const user = await storage.getUser(userId);
       res.json(user);
     } catch (error) {

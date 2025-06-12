@@ -445,18 +445,37 @@ export class DatabaseStorage implements IStorage {
 
 import { SimpleNotionStorage } from "./simple-notion-storage";
 
-// Storage mode configuration
-const usePostgreSQL = process.env.USE_POSTGRESQL_STORAGE === 'true';
+// Storage instances - cached for performance
+let dbStorage: DatabaseStorage | null = null;
+let notionStorage: SimpleNotionStorage | null = null;
 
-// Create storage instance based on mode
-function createStorage(): IStorage {
+// Get storage instance based on current environment variable
+function getStorageInstance(): IStorage {
+  const usePostgreSQL = process.env.USE_POSTGRESQL_STORAGE === 'true';
+  
   if (usePostgreSQL) {
-    console.log('Using PostgreSQL storage (faster with sync)');
-    return new DatabaseStorage();
+    if (!dbStorage) {
+      dbStorage = new DatabaseStorage();
+      console.log('Using PostgreSQL storage (faster with sync)');
+    }
+    return dbStorage;
   } else {
-    console.log('Using Notion storage (direct API access)');
-    return new SimpleNotionStorage();
+    if (!notionStorage) {
+      notionStorage = new SimpleNotionStorage();
+      console.log('Using Notion storage (direct API access)');
+    }
+    return notionStorage;
   }
 }
 
-export const storage = createStorage();
+// Export storage as a getter that always returns the correct instance
+export const storage = new Proxy({} as IStorage, {
+  get(target, prop) {
+    const instance = getStorageInstance();
+    const value = (instance as any)[prop];
+    return typeof value === 'function' ? value.bind(instance) : value;
+  }
+});
+
+// Alias for compatibility
+export const getStorage = () => storage;
