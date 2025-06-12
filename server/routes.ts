@@ -394,7 +394,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const tensions = await storage.getTensionsByOrganization(organizationId);
-      res.json(tensions);
+      
+      // Transform field names from snake_case to camelCase for frontend compatibility
+      const transformedTensions = tensions.map(tension => ({
+        id: tension.id,
+        title: tension.title,
+        description: tension.description,
+        raisedByUserId: tension.raisedByUserId,
+        circleId: tension.circleId,
+        priority: tension.priority,
+        status: tension.status,
+        type: tension.type,
+        resolvedAt: tension.resolvedAt,
+        createdAt: tension.createdAt,
+        updatedAt: tension.updatedAt
+      }));
+      
+      res.json(transformedTensions);
     } catch (error) {
       console.error("Error fetching tensions:", error);
       res.status(500).json({ message: "Failed to fetch tensions" });
@@ -516,7 +532,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const meetings = await storage.getMeetingsByOrganization(organizationId);
-      res.json(meetings);
+      
+      // Transform field names from snake_case to camelCase for frontend compatibility
+      const transformedMeetings = meetings.map(meeting => ({
+        id: meeting.id,
+        title: meeting.title,
+        circleId: meeting.circleId,
+        facilitatorUserId: meeting.facilitatorUserId,
+        secretaryUserId: meeting.secretaryUserId,
+        scheduledAt: meeting.scheduledAt,
+        startedAt: meeting.startedAt,
+        endedAt: meeting.endedAt,
+        status: meeting.status,
+        meetingType: meeting.meetingType,
+        notes: meeting.notes,
+        createdAt: meeting.createdAt,
+        updatedAt: meeting.updatedAt
+      }));
+      
+      res.json(transformedMeetings);
     } catch (error) {
       console.error("Error fetching meetings:", error);
       res.status(500).json({ message: "Failed to fetch meetings" });
