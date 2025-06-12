@@ -37,6 +37,9 @@ export default function Meetings() {
     enabled: true,
   });
 
+  // Debug log to understand meeting data structure
+  console.log("Raw meeting data:", meetings);
+
   // Query circles for filter dropdown
   const { data: circles = [] } = useQuery({
     queryKey: ["/api/organizations/1/circles"],
@@ -300,14 +303,22 @@ export default function Meetings() {
                 </CardContent>
               </Card>
             ) : (
-              scheduledMeetings.map((meeting: any) => (
-                <MeetingCard
-                  key={meeting.id}
-                  meeting={meeting}
-                  onStatusUpdate={handleStatusUpdate}
-                  getStatusColor={getStatusColor}
-                />
-              ))
+              scheduledMeetings.map((meeting: any) => {
+                const circle = circles.find((c: any) => c.id === meeting.circleId);
+                const circleName = circle?.name || "Unknown Circle";
+                
+                return (
+                  <MeetingCard
+                    key={meeting.id}
+                    meeting={meeting}
+                    onStatusUpdate={handleStatusUpdate}
+                    getStatusColor={getStatusColor}
+                    circleName={circleName}
+                    participantCount={3}
+                    tensionCount={2}
+                  />
+                );
+              })
             )}
           </TabsContent>
 
@@ -323,14 +334,22 @@ export default function Meetings() {
                 </CardContent>
               </Card>
             ) : (
-              inProgressMeetings.map((meeting: any) => (
-                <MeetingCard
-                  key={meeting.id}
-                  meeting={meeting}
-                  onStatusUpdate={handleStatusUpdate}
-                  getStatusColor={getStatusColor}
-                />
-              ))
+              inProgressMeetings.map((meeting: any) => {
+                const circle = circles.find((c: any) => c.id === meeting.circleId);
+                const circleName = circle?.name || "Unknown Circle";
+                
+                return (
+                  <MeetingCard
+                    key={meeting.id}
+                    meeting={meeting}
+                    onStatusUpdate={handleStatusUpdate}
+                    getStatusColor={getStatusColor}
+                    circleName={circleName}
+                    participantCount={3}
+                    tensionCount={2}
+                  />
+                );
+              })
             )}
           </TabsContent>
 
@@ -346,14 +365,22 @@ export default function Meetings() {
                 </CardContent>
               </Card>
             ) : (
-              completedMeetings.map((meeting: any) => (
-                <MeetingCard
-                  key={meeting.id}
-                  meeting={meeting}
-                  onStatusUpdate={handleStatusUpdate}
-                  getStatusColor={getStatusColor}
-                />
-              ))
+              completedMeetings.map((meeting: any) => {
+                const circle = circles.find((c: any) => c.id === meeting.circleId);
+                const circleName = circle?.name || "Unknown Circle";
+                
+                return (
+                  <MeetingCard
+                    key={meeting.id}
+                    meeting={meeting}
+                    onStatusUpdate={handleStatusUpdate}
+                    getStatusColor={getStatusColor}
+                    circleName={circleName}
+                    participantCount={3}
+                    tensionCount={2}
+                  />
+                );
+              })
             )}
           </TabsContent>
 
@@ -369,14 +396,22 @@ export default function Meetings() {
                 </CardContent>
               </Card>
             ) : (
-              cancelledMeetings.map((meeting: any) => (
-                <MeetingCard
-                  key={meeting.id}
-                  meeting={meeting}
-                  onStatusUpdate={handleStatusUpdate}
-                  getStatusColor={getStatusColor}
-                />
-              ))
+              cancelledMeetings.map((meeting: any) => {
+                const circle = circles.find((c: any) => c.id === meeting.circleId);
+                const circleName = circle?.name || "Unknown Circle";
+                
+                return (
+                  <MeetingCard
+                    key={meeting.id}
+                    meeting={meeting}
+                    onStatusUpdate={handleStatusUpdate}
+                    getStatusColor={getStatusColor}
+                    circleName={circleName}
+                    participantCount={3}
+                    tensionCount={2}
+                  />
+                );
+              })
             )}
           </TabsContent>
         </Tabs>
