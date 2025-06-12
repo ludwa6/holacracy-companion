@@ -369,10 +369,28 @@ export class SyncService {
         };
 
         try {
-          const newTension = await this.dbStorage.createTension(tensionData);
-          console.log(`Created tension: ${tensionData.title} (ID: ${newTension.id})`);
+          // Check if tension already exists by title and circle
+          const existingTensions = await this.dbStorage.getTensionsByCircle(tensionData.circleId);
+          const existingTension = existingTensions.find(t => 
+            t.title.trim().toLowerCase() === tensionData.title.trim().toLowerCase()
+          );
+          
+          if (existingTension) {
+            // Update existing tension
+            await this.dbStorage.updateTension(existingTension.id, {
+              description: tensionData.description,
+              type: tensionData.type,
+              status: tensionData.status,
+              priority: tensionData.priority,
+            });
+            console.log(`Updated tension: ${tensionData.title} (ID: ${existingTension.id})`);
+          } else {
+            // Create new tension
+            const newTension = await this.dbStorage.createTension(tensionData);
+            console.log(`Created tension: ${tensionData.title} (ID: ${newTension.id})`);
+          }
         } catch (error) {
-          console.error(`Failed to create tension ${tensionData.title}:`, error);
+          console.error(`Failed to sync tension ${tensionData.title}:`, error);
         }
       }
       
@@ -436,10 +454,28 @@ export class SyncService {
         };
 
         try {
-          const newMeeting = await this.dbStorage.createMeeting(meetingData);
-          console.log(`Created meeting: ${meetingData.title} (ID: ${newMeeting.id})`);
+          // Check if meeting already exists by title and circle
+          const existingMeetings = await this.dbStorage.getMeetingsByCircle(meetingData.circleId);
+          const existingMeeting = existingMeetings.find(m => 
+            m.title.trim().toLowerCase() === meetingData.title.trim().toLowerCase()
+          );
+          
+          if (existingMeeting) {
+            // Update existing meeting
+            await this.dbStorage.updateMeeting(existingMeeting.id, {
+              scheduledAt: meetingData.scheduledAt,
+              status: meetingData.status,
+              meetingType: meetingData.meetingType,
+              notes: meetingData.notes,
+            });
+            console.log(`Updated meeting: ${meetingData.title} (ID: ${existingMeeting.id})`);
+          } else {
+            // Create new meeting
+            const newMeeting = await this.dbStorage.createMeeting(meetingData);
+            console.log(`Created meeting: ${meetingData.title} (ID: ${newMeeting.id})`);
+          }
         } catch (error) {
-          console.error(`Failed to create meeting ${meetingData.title}:`, error);
+          console.error(`Failed to sync meeting ${meetingData.title}:`, error);
         }
       }
       
@@ -495,10 +531,26 @@ export class SyncService {
         };
 
         try {
-          const newPolicy = await this.dbStorage.createPolicy(policyData);
-          console.log(`Created policy: ${policyData.title} (ID: ${newPolicy.id})`);
+          // Check if policy already exists by title and circle
+          const existingPolicies = await this.dbStorage.getPoliciesByCircle(policyData.circleId);
+          const existingPolicy = existingPolicies.find(p => 
+            p.title.trim().toLowerCase() === policyData.title.trim().toLowerCase()
+          );
+          
+          if (existingPolicy) {
+            // Update existing policy
+            await this.dbStorage.updatePolicy(existingPolicy.id, {
+              content: policyData.content,
+              isActive: policyData.isActive,
+            });
+            console.log(`Updated policy: ${policyData.title} (ID: ${existingPolicy.id})`);
+          } else {
+            // Create new policy
+            const newPolicy = await this.dbStorage.createPolicy(policyData);
+            console.log(`Created policy: ${policyData.title} (ID: ${newPolicy.id})`);
+          }
         } catch (error) {
-          console.error(`Failed to create policy ${policyData.title}:`, error);
+          console.error(`Failed to sync policy ${policyData.title}:`, error);
         }
       }
       
