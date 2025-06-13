@@ -12,6 +12,7 @@ import Meetings from "@/pages/meetings";
 import Policies from "@/pages/policies";
 import Reports from "@/pages/reports";
 import Landing from "@/pages/landing";
+import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
 import Sidebar from "@/components/layout/sidebar";
 
