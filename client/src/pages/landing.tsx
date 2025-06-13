@@ -85,7 +85,7 @@ export default function Landing() {
               className="text-lg px-8 py-3"
               onClick={() => window.location.href = "/login"}
             >
-              Enter
+              Get Started - No Account Required
             </Button>
             <p className="text-sm text-gray-500">
               Free forever • Open source • No vendor lock-in
