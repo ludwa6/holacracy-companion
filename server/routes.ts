@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupSimpleAuth, isAuthenticated } from "./simple-auth";
+import { setupAuthRedirect } from "./auth-redirect";
 import { HolacracyAssistant } from "./holacracy-assistant";
 import { syncService } from "./sync-service";
 import {
@@ -17,6 +18,7 @@ import { z } from "zod";
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupSimpleAuth(app);
+  setupAuthRedirect(app);
 
   // Auth routes are now handled in simple-auth.ts
 

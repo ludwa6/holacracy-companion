@@ -108,7 +108,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
     }
     
     // Add user to request for convenience
-    (req as any).user = { id: userId, ...user };
+    (req as any).user = { id: userId, email: user.email, firstName: user.firstName, lastName: user.lastName };
     next();
   } catch (error) {
     console.error("Authentication error:", error);
