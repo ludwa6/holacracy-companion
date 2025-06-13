@@ -493,7 +493,44 @@ export class SimpleNotionStorage implements IStorage {
   }
 
   async getMeetingsByOrganization(organizationId: number): Promise<Meeting[]> {
-    return this.getMeetingsByCircle(1);
+    const db = await findDatabaseByTitle("Meetings");
+    if (!db) return [];
+
+    try {
+      const response = await notion.databases.query({ database_id: db.id });
+      
+      // Use a Set to track unique meetings by title to prevent duplicates
+      const uniqueMeetings = new Map<string, any>();
+      
+      response.results.forEach((page: any) => {
+        const title = page.properties.Title?.title?.[0]?.plain_text || "Untitled Meeting";
+        const key = title.trim().toLowerCase();
+        
+        // Only add if we haven't seen this title before
+        if (!uniqueMeetings.has(key)) {
+          uniqueMeetings.set(key, {
+            id: this.generateIdFromNotionId(page.id),
+            title: title,
+            circleId: 1, // Default to organization circle
+            scheduledAt: new Date(page.properties.Date?.date?.start || page.properties.ScheduledAt?.date?.start || page.created_time),
+            startedAt: page.properties.StartedAt?.date?.start ? new Date(page.properties.StartedAt.date.start) : null,
+            endedAt: page.properties.EndedAt?.date?.start ? new Date(page.properties.EndedAt.date.start) : null,
+            status: page.properties.Status?.select?.name || "Scheduled",
+            facilitatorUserId: null,
+            secretaryUserId: null,
+            meetingType: page.properties.Type?.select?.name || "Governance",
+            notes: page.properties.Notes?.rich_text?.[0]?.plain_text || null,
+            createdAt: new Date(page.created_time),
+            updatedAt: new Date(page.last_edited_time),
+          });
+        }
+      });
+      
+      return Array.from(uniqueMeetings.values());
+    } catch (error) {
+      console.error("Error fetching meetings:", error);
+      return [];
+    }
   }
 
   async getMeeting(id: number): Promise<Meeting | undefined> {

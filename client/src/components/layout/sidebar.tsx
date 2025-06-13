@@ -70,7 +70,9 @@ export default function Sidebar() {
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-gray-900 truncate">
-                {user.firstName} {user.lastName}
+                {user.firstName && user.lastName 
+                  ? `${user.firstName} ${user.lastName}` 
+                  : user.email?.split('@')[0] || 'User'}
               </p>
               <p className="text-xs text-gray-500 truncate">Lead Link</p>
             </div>
