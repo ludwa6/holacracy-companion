@@ -83,9 +83,9 @@ export default function Landing() {
             <Button 
               size="lg" 
               className="text-lg px-8 py-3"
-              onClick={() => window.location.href = "/api/login"}
+              onClick={() => window.location.href = "/login"}
             >
-              Get Started - Sign In with Replit
+              Enter
             </Button>
             <p className="text-sm text-gray-500">
               Free forever • Open source • No vendor lock-in
