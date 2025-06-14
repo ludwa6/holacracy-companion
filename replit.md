@@ -118,6 +118,7 @@ Changelog:
 - June 14, 2025: Added Network Map page with Kumu visualization for Person::Role::Map relationships
 - June 14, 2025: Updated Network Map embed to latest Kumu visualization link
 - June 14, 2025: Added Pol.is collaborative policy development tool to Policies page
+- June 14, 2025: Fixed critical Policy Discussion Forum rendering issue - corrected malformed JSX structure that prevented content after policies list from displaying
 ```
 
 ## User Preferences
