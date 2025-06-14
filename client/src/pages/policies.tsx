@@ -390,6 +390,7 @@ export default function Policies() {
         </Card>
 
         {/* Policy Discussion Forum */}
+        <div style={{backgroundColor: 'red', padding: '10px', margin: '10px'}}>DEBUG: This should be visible</div>
         <Card className="mt-6">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center space-x-2 text-lg">
