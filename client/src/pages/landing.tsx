@@ -21,6 +21,9 @@ export default function Landing() {
           <h2 className="text-4xl font-bold text-gray-900 mb-4">
             Empower Your Organization with Clear Governance
           </h2>
+          <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+            <p className="text-green-800 font-medium">✓ No account required - Just enter your email to get started</p>
+          </div>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
             A free and open-source alternative to manage your organization's structure, roles, and governance processes using Holacracy principles.
           </p>
