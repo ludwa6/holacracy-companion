@@ -1,0 +1,120 @@
+# HolaFlow - Holacracy Governance Platform
+
+## Overview
+
+HolaFlow is an open-source Holacracy governance platform designed to help organizations manage their structure, roles, and governance processes using Holacracy principles. The application provides a comprehensive suite of tools for organizational management including circles, roles, tensions, meetings, and policies tracking.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Styling**: Tailwind CSS with shadcn/ui components
+- **State Management**: TanStack Query (React Query) for server state
+- **Routing**: Wouter for client-side routing
+- **Build Tool**: Vite with custom configuration
+
+### Backend Architecture
+- **Runtime**: Node.js 20 with Express.js
+- **Language**: TypeScript with ES modules
+- **Authentication**: Simple email-based authentication (no external accounts required)
+- **Session Management**: Express sessions with PostgreSQL storage
+- **API Design**: RESTful endpoints with JSON responses
+
+### Data Storage Solutions
+- **Primary Database**: PostgreSQL with Neon serverless
+- **ORM**: Drizzle ORM for type-safe database operations
+- **External Integration**: Notion API for enhanced data management
+- **Dual Storage**: Supports both PostgreSQL and Notion backends
+
+## Key Components
+
+### Authentication System
+- **Type**: Email-based authentication
+- **User Creation**: Automatic user creation on first login
+- **Session Storage**: PostgreSQL-backed sessions via connect-pg-simple
+- **Security**: No external account dependencies, immediate access
+
+### Core Business Logic
+1. **Organizations**: Multi-tenant structure with owner-based access
+2. **Circles**: Hierarchical organizational units with parent-child relationships
+3. **Roles**: Assigned positions with purposes, domains, and accountabilities
+4. **Tensions**: Issue tracking with priority and status management
+5. **Meetings**: Governance and tactical meeting management
+6. **Policies**: Organizational policy documentation and tracking
+
+### UI Components
+- **Design System**: Consistent shadcn/ui component library
+- **Layout**: Sidebar navigation with responsive design
+- **Dialogs**: Modal forms for creating/editing entities
+- **Cards**: Information display with interactive elements
+- **Charts**: Recharts integration for reporting and analytics
+
+## Data Flow
+
+### Client-Server Communication
+1. Frontend makes API requests using TanStack Query
+2. Express middleware handles authentication and session management
+3. Route handlers process business logic and database operations
+4. Responses return JSON data or appropriate HTTP status codes
+
+### Database Operations
+1. Drizzle ORM provides type-safe database queries
+2. Schema definitions in shared directory ensure consistency
+3. Migration system handles database schema changes
+4. Connection pooling via Neon serverless for performance
+
+### External Integrations
+1. Notion API sync for enhanced data management capabilities
+2. Anthropic AI integration for intelligent assistance features
+3. Automatic data synchronization between storage backends
+
+## External Dependencies
+
+### Production Dependencies
+- **@neondatabase/serverless**: PostgreSQL database connectivity
+- **@notionhq/client**: Notion API integration
+- **@anthropic-ai/sdk**: AI assistant functionality
+- **@tanstack/react-query**: Client-side state management
+- **drizzle-orm**: Database ORM and query builder
+- **express**: Web application framework
+- **react**: Frontend UI library
+- **tailwindcss**: Utility-first CSS framework
+
+### Development Dependencies
+- **typescript**: Type safety and development experience
+- **vite**: Fast development server and build tool
+- **tsx**: TypeScript execution for development
+- **esbuild**: Fast JavaScript bundler for production
+
+## Deployment Strategy
+
+### Environment Configuration
+- **Development**: Local development with hot reloading via Vite
+- **Production**: Compiled JavaScript with Node.js runtime
+- **Database**: Automatic provisioning via Replit PostgreSQL module
+- **Build Process**: Dual compilation (client + server) with esbuild
+
+### Build Pipeline
+1. Client build: Vite compiles React application to static assets
+2. Server build: esbuild compiles TypeScript server to Node.js compatible JS
+3. Asset optimization: Static file serving with proper caching headers
+4. Database migrations: Automatic schema deployment via Drizzle
+
+### Replit Integration
+- **Modules**: nodejs-20, web, postgresql-16
+- **Auto-deployment**: Configured for Replit's autoscale deployment target
+- **Port Configuration**: Internal port 5000, external port 80
+- **Environment**: Production-ready with cache-busting headers
+
+## Changelog
+
+```
+Changelog:
+- June 14, 2025. Initial setup
+```
+
+## User Preferences
+
+```
+Preferred communication style: Simple, everyday language.
+```
