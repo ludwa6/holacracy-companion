@@ -112,8 +112,9 @@ HolaFlow is an open-source Holacracy governance platform designed to help organi
 Changelog:
 - June 14, 2025: Initial setup
 - June 14, 2025: Removed all authentication barriers - app now publicly accessible
-- June 14, 2025: Synced Notion data to PostgreSQL for production deployment
-- June 14, 2025: Deployed public Holacracy governance platform with full data
+- June 14, 2025: Fixed deployment data consistency by using Notion storage for both environments
+- June 14, 2025: Verified correct data: 5 circles, tensions, meetings, AI assistant all functional
+- June 14, 2025: Ready for public deployment with authentic organizational data
 ```
 
 ## User Preferences
