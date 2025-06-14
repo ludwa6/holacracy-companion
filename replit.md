@@ -115,6 +115,8 @@ Changelog:
 - June 14, 2025: Fixed deployment data consistency by using Notion storage for both environments
 - June 14, 2025: Verified correct data: 5 circles, tensions, meetings, AI assistant all functional
 - June 14, 2025: Ready for public deployment with authentic organizational data
+- June 14, 2025: Added Network Map page with Kumu visualization for Person::Role::Map relationships
+- June 14, 2025: Updated Network Map embed to latest Kumu visualization link
 ```
 
 ## User Preferences

@@ -21,7 +21,7 @@ export default function NetworkMap() {
           <CardContent className="p-0">
             <div className="w-full overflow-hidden rounded-b-lg">
               <iframe 
-                src="https://embed.kumu.io/5e386ad8af477335a64ce0f18defe56e" 
+                src="https://embed.kumu.io/16989769b0fa317912a7df0decd99ee0" 
                 width="100%" 
                 height="600" 
                 frameBorder="0"
