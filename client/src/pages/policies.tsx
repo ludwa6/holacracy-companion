@@ -47,8 +47,8 @@ export default function Policies() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Pol.is embed URL for the conversation
-  const polisEmbedUrl = "https://pol.is/9kspyjvpxz";
+  // Policy discussion state
+  const [newComment, setNewComment] = useState("");
 
   // Query policies
   const { data: policies = [], isLoading: policiesLoading } = useQuery({
@@ -475,19 +475,73 @@ export default function Policies() {
                   Policy Discussion Platform - Share your views on organizational policies
                 </p>
               </div>
-              <iframe
-                src={polisEmbedUrl}
-                className="w-full rounded-lg border border-gray-200"
-                style={{ 
-                  minHeight: '300px', 
-                  maxHeight: '400px',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '8px'
-                }}
-                frameBorder="0"
-                allowFullScreen
-                title="Policy Discussion Forum"
-              ></iframe>
+              <div className="space-y-4">
+                {/* Sample Discussion Topics */}
+                <div className="space-y-3">
+                  <div className="bg-white dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+                    <div className="flex items-start space-x-3">
+                      <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
+                        <User className="h-4 w-4 text-blue-600 dark:text-blue-300" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-gray-900 dark:text-gray-100">Farm Operations Lead</p>
+                        <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                          "Should we update the ZéVan usage policy to include sustainability metrics for decision-making?"
+                        </p>
+                        <div className="flex items-center space-x-4 mt-2">
+                          <button className="text-xs text-blue-600 dark:text-blue-400 hover:underline">👍 Agree (3)</button>
+                          <button className="text-xs text-red-600 dark:text-red-400 hover:underline">👎 Disagree (1)</button>
+                          <button className="text-xs text-gray-500 dark:text-gray-400 hover:underline">💬 Comment</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white dark:bg-gray-700 p-4 rounded-lg border border-gray-200 dark:border-gray-600">
+                    <div className="flex items-start space-x-3">
+                      <div className="w-8 h-8 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center">
+                        <User className="h-4 w-4 text-green-600 dark:text-green-300" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-gray-900 dark:text-gray-100">Circle Coordinator</p>
+                        <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                          "How can we improve the policy review process to be more inclusive of all circle members?"
+                        </p>
+                        <div className="flex items-center space-x-4 mt-2">
+                          <button className="text-xs text-blue-600 dark:text-blue-400 hover:underline">👍 Agree (5)</button>
+                          <button className="text-xs text-red-600 dark:text-red-400 hover:underline">👎 Disagree (0)</button>
+                          <button className="text-xs text-gray-500 dark:text-gray-400 hover:underline">💬 Comment</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Add Comment Section */}
+                <div className="border-t border-gray-200 dark:border-gray-600 pt-4">
+                  <div className="flex space-x-3">
+                    <div className="w-8 h-8 bg-gray-100 dark:bg-gray-600 rounded-full flex items-center justify-center">
+                      <User className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                    </div>
+                    <div className="flex-1">
+                      <Textarea
+                        placeholder="Share your thoughts on policy improvements..."
+                        value={newComment}
+                        onChange={(e) => setNewComment(e.target.value)}
+                        className="min-h-[80px]"
+                      />
+                      <div className="flex justify-between items-center mt-2">
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                          Your input helps shape organizational policies
+                        </p>
+                        <Button size="sm" disabled={!newComment.trim()}>
+                          Share Thought
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
               <div className="mt-3 pt-2 border-t border-gray-200 dark:border-gray-600">
                 <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
                   Participate in collaborative policy development through structured dialogue
