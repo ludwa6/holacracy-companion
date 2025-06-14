@@ -170,7 +170,7 @@ export default function Policies() {
   }
 
   return (
-    <>
+    <div className="container mx-auto">
       <Header
         title="Policies"
         subtitle="Manage organizational policies and governance decisions"
@@ -180,7 +180,7 @@ export default function Policies() {
         searchPlaceholder="Search policies..."
       />
 
-      <div className="flex-1 overflow-auto p-6">
+      <div className="flex-1 overflow-auto p-6 space-y-6">
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <Card>
@@ -297,28 +297,34 @@ export default function Policies() {
           </CardContent>
         </Card>
 
-        {/* Policies List */}
-        <div className="space-y-4">
-          {filteredPolicies.length === 0 ? (
-            <Card>
-              <CardContent className="flex flex-col items-center justify-center py-12">
-                <FileText className="h-12 w-12 text-gray-400 mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">No policies found</h3>
-                <p className="text-gray-500 text-center max-w-md mb-4">
-                  {policies.length === 0
-                    ? "Create your first organizational policy to establish governance guidelines."
-                    : "No policies match the current filters. Try adjusting your search criteria."}
-                </p>
-                {policies.length === 0 && (
-                  <Button onClick={() => setIsNewPolicyOpen(true)}>
-                    <Plus className="h-4 w-4 mr-2" />
-                    Create First Policy
-                  </Button>
-                )}
-              </CardContent>
-            </Card>
-          ) : (
-            filteredPolicies.map((policy: any) => (
+        {/* Policies List - Main Content Area */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Organizational Policies</CardTitle>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Current policies governing organizational operations and governance
+            </p>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4 min-h-[400px]">
+              {filteredPolicies.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-12">
+                  <FileText className="h-12 w-12 text-gray-400 mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No policies found</h3>
+                  <p className="text-gray-500 text-center max-w-md mb-4">
+                    {policies.length === 0
+                      ? "Create your first organizational policy to establish governance guidelines."
+                      : "No policies match the current filters. Try adjusting your search criteria."}
+                  </p>
+                  {policies.length === 0 && (
+                    <Button onClick={() => setIsNewPolicyOpen(true)}>
+                      <Plus className="h-4 w-4 mr-2" />
+                      Create First Policy
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                filteredPolicies.map((policy: any) => (
               <Card key={policy.id} className="hover:shadow-md transition-shadow">
                 <CardHeader>
                   <div className="flex items-center justify-between">
@@ -374,10 +380,11 @@ export default function Policies() {
                   </div>
                 </CardContent>
               </Card>
-            ))
-          )}
-        </div>
-      </div>
+                ))
+              )}
+            </div>
+          </CardContent>
+        </Card>
 
       {/* New Policy Dialog */}
       <Dialog open={isNewPolicyOpen} onOpenChange={setIsNewPolicyOpen}>
@@ -447,23 +454,22 @@ export default function Policies() {
         </DialogContent>
       </Dialog>
 
-      {/* Collaborative Policy Development */}
-      <div className="mt-8">
+        {/* Policy Discussion Forum - Compact Section */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
               <FileText className="h-5 w-5 text-primary" />
-              <span>Collaborative Policy Development</span>
+              <span>Policy Discussion Forum</span>
             </CardTitle>
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              Engage in collaborative discussions to develop and refine organizational policies
+              Participate in collaborative policy discussions
             </p>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4">
             <div 
               className="polis" 
               data-conversation_id="9kspyjvpxz"
-              style={{ minHeight: '500px' }}
+              style={{ minHeight: '300px', width: '100%' }}
             />
           </CardContent>
         </Card>
