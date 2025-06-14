@@ -455,32 +455,14 @@ import { SimpleNotionStorage } from "./simple-notion-storage";
 let dbStorage: DatabaseStorage | null = null;
 let notionStorage: SimpleNotionStorage | null = null;
 
-// Get storage instance - force PostgreSQL for production deployment
+// Get storage instance - use Notion for consistent data access
 function getStorageInstance(): IStorage {
-  // Always use PostgreSQL for production to avoid Notion API dependencies
-  if (process.env.NODE_ENV === 'production') {
-    if (!dbStorage) {
-      dbStorage = new DatabaseStorage();
-      console.log('Production: Using PostgreSQL storage');
-    }
-    return dbStorage;
+  // Use Notion storage for both development and production to ensure data consistency
+  if (!notionStorage) {
+    notionStorage = new SimpleNotionStorage();
+    console.log('Using Notion storage for reliable data access');
   }
-  
-  const usePostgreSQL = process.env.USE_POSTGRESQL_STORAGE === 'true';
-  
-  if (usePostgreSQL) {
-    if (!dbStorage) {
-      dbStorage = new DatabaseStorage();
-      console.log('Development: Using PostgreSQL storage (faster with sync)');
-    }
-    return dbStorage;
-  } else {
-    if (!notionStorage) {
-      notionStorage = new SimpleNotionStorage();
-      console.log('Development: Using Notion storage (direct API access)');
-    }
-    return notionStorage;
-  }
+  return notionStorage;
 }
 
 // Export storage as a getter that always returns the correct instance
