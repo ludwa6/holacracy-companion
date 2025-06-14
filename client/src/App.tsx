@@ -11,6 +11,7 @@ import Tensions from "@/pages/tensions";
 import Meetings from "@/pages/meetings";
 import Policies from "@/pages/policies";
 import Reports from "@/pages/reports";
+import NetworkMap from "@/pages/network-map";
 import Landing from "@/pages/landing";
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
@@ -31,6 +32,7 @@ function Router() {
           <Route path="/meetings" component={Meetings} />
           <Route path="/policies" component={Policies} />
           <Route path="/reports" component={Reports} />
+          <Route path="/network-map" component={NetworkMap} />
         </div>
       </div>
       <Route component={NotFound} />
