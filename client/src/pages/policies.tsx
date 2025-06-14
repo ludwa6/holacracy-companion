@@ -475,27 +475,19 @@ export default function Policies() {
                   Policy Discussion Platform - Share your views on organizational policies
                 </p>
               </div>
-              <div 
-                className="polis relative" 
-                data-conversation_id="9kspyjvpxz"
-                data-page_id="PolicyDiscussion"
+              <iframe
+                src={polisEmbedUrl}
+                className="w-full rounded-lg border border-gray-200"
                 style={{ 
                   minHeight: '300px', 
-                  width: '100%',
                   maxHeight: '400px',
                   border: '1px solid #e2e8f0',
-                  borderRadius: '8px',
-                  backgroundColor: 'white'
+                  borderRadius: '8px'
                 }}
-              >
-                {/* Fallback content while Pol.is loads */}
-                <div className="absolute inset-0 flex items-center justify-center text-gray-500 text-sm">
-                  <div className="text-center">
-                    <div className="mb-2">🗣️ Policy Discussion Loading...</div>
-                    <p className="text-xs">Interactive policy discussion will appear here</p>
-                  </div>
-                </div>
-              </div>
+                frameBorder="0"
+                allowFullScreen
+                title="Policy Discussion Forum"
+              ></iframe>
               <div className="mt-3 pt-2 border-t border-gray-200 dark:border-gray-600">
                 <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
                   Participate in collaborative policy development through structured dialogue
