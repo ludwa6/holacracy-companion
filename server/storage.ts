@@ -455,14 +455,35 @@ import { SimpleNotionStorage } from "./simple-notion-storage";
 let dbStorage: DatabaseStorage | null = null;
 let notionStorage: SimpleNotionStorage | null = null;
 
-// Get storage instance - use Notion for consistent data access
+// Storage mode state
+let currentStorageMode: 'database' | 'notion' = 'notion';
+
+// Get storage instance based on current mode
 function getStorageInstance(): IStorage {
-  // Use Notion storage for both development and production to ensure data consistency
-  if (!notionStorage) {
-    notionStorage = new SimpleNotionStorage();
-    console.log('Using Notion storage for reliable data access');
+  if (currentStorageMode === 'database') {
+    if (!dbStorage) {
+      dbStorage = new DatabaseStorage();
+      console.log('Using PostgreSQL storage for fast data access');
+    }
+    return dbStorage;
+  } else {
+    if (!notionStorage) {
+      notionStorage = new SimpleNotionStorage();
+      console.log('Using Notion storage for live data access');
+    }
+    return notionStorage;
   }
-  return notionStorage;
+}
+
+// Function to switch storage mode
+export function setStorageMode(mode: 'database' | 'notion') {
+  currentStorageMode = mode;
+  console.log(`Switched to ${mode} storage mode`);
+}
+
+// Function to get current storage mode
+export function getStorageMode(): 'database' | 'notion' {
+  return currentStorageMode;
 }
 
 // Export storage as a getter that always returns the correct instance

@@ -1,6 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
+import { storage, setStorageMode, getStorageMode } from "./storage";
 import { setupSimpleAuth } from "./simple-auth";
 import { setupAuthRedirect } from "./auth-redirect";
 import { HolacracyAssistant } from "./holacracy-assistant";
@@ -21,6 +21,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
   setupAuthRedirect(app);
 
   // Auth routes are now handled in simple-auth.ts
+
+  // Storage mode switching endpoints
+  app.get("/api/storage/mode", (req, res) => {
+    const mode = getStorageMode();
+    res.json({ mode: mode === 'database' ? 'database' : 'notion' });
+  });
+
+  app.post("/api/storage/mode", async (req, res) => {
+    try {
+      const { mode } = req.body;
+      
+      if (mode === 'database') {
+        // Switch to PostgreSQL mode - sync from Notion first
+        console.log('Switching to Fast Mode (PostgreSQL) - syncing from Notion...');
+        await syncService.syncAll();
+        setStorageMode('database');
+        console.log('Fast Mode activated - data cached in PostgreSQL');
+        res.json({ mode: 'database', message: 'Switched to Fast Mode (PostgreSQL)' });
+      } else {
+        // Switch to Notion mode for live data
+        console.log('Switching to Live Mode (Notion) - direct data access');
+        setStorageMode('notion');
+        res.json({ mode: 'notion', message: 'Switched to Live Mode (Notion)' });
+      }
+    } catch (error) {
+      console.error('Error switching storage mode:', error);
+      res.status(500).json({ message: 'Failed to switch storage mode' });
+    }
+  });
 
   // Organization routes
   app.post("/api/organizations", async (req: any, res) => {

@@ -74,19 +74,19 @@ export default function Tensions() {
     return true;
   });
 
-  // Group tensions by status
-  const openTensions = filteredTensions.filter((t: any) => t.status === "open");
-  const processingTensions = filteredTensions.filter((t: any) => t.status === "processing");
-  const resolvedTensions = filteredTensions.filter((t: any) => t.status === "resolved");
-  const closedTensions = filteredTensions.filter((t: any) => t.status === "closed");
+  // Group tensions by status - match actual Notion data statuses
+  const openTensions = filteredTensions.filter((t: any) => t.status === "Open");
+  const processingTensions = filteredTensions.filter((t: any) => t.status === "In Process");
+  const resolvedTensions = filteredTensions.filter((t: any) => t.status === "Resolved");
+  const closedTensions = filteredTensions.filter((t: any) => t.status === "Closed");
 
-  // Stats calculation
+  // Stats calculation - match actual Notion data statuses
   const stats = {
     total: tensions.length,
-    open: tensions.filter((t: any) => t.status === "open").length,
-    processing: tensions.filter((t: any) => t.status === "processing").length,
-    resolved: tensions.filter((t: any) => t.status === "resolved").length,
-    urgent: tensions.filter((t: any) => t.priority === "urgent").length,
+    open: tensions.filter((t: any) => t.status === "Open").length,
+    processing: tensions.filter((t: any) => t.status === "In Process").length,
+    resolved: tensions.filter((t: any) => t.status === "Resolved").length,
+    urgent: tensions.filter((t: any) => t.priority === "High").length,
   };
 
   const handleStatusUpdate = (tensionId: number, newStatus: string) => {
