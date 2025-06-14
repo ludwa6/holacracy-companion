@@ -17,39 +17,22 @@ import NotFound from "@/pages/not-found";
 import Sidebar from "@/components/layout/sidebar";
 
 function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
-
   return (
     <Switch>
-      {!isAuthenticated ? (
-        <>
-          <Route path="/" component={Landing} />
-          <Route path="/login" component={Login} />
-        </>
-      ) : (
-        <>
-          <div className="flex h-screen">
-            <Sidebar />
-            <div className="flex-1 flex flex-col overflow-hidden">
-              <Route path="/" component={Dashboard} />
-              <Route path="/structure" component={OrganizationStructure} />
-              <Route path="/roles" component={Roles} />
-              <Route path="/tensions" component={Tensions} />
-              <Route path="/meetings" component={Meetings} />
-              <Route path="/policies" component={Policies} />
-              <Route path="/reports" component={Reports} />
-            </div>
-          </div>
-        </>
-      )}
+      <Route path="/landing" component={Landing} />
+      <Route path="/login" component={Login} />
+      <div className="flex h-screen">
+        <Sidebar />
+        <div className="flex-1 flex flex-col overflow-hidden">
+          <Route path="/" component={Dashboard} />
+          <Route path="/structure" component={OrganizationStructure} />
+          <Route path="/roles" component={Roles} />
+          <Route path="/tensions" component={Tensions} />
+          <Route path="/meetings" component={Meetings} />
+          <Route path="/policies" component={Policies} />
+          <Route path="/reports" component={Reports} />
+        </div>
+      </div>
       <Route component={NotFound} />
     </Switch>
   );

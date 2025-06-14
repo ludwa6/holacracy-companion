@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupSimpleAuth, isAuthenticated } from "./simple-auth";
+import { setupSimpleAuth } from "./simple-auth";
 import { setupAuthRedirect } from "./auth-redirect";
 import { HolacracyAssistant } from "./holacracy-assistant";
 import { syncService } from "./sync-service";
@@ -23,9 +23,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes are now handled in simple-auth.ts
 
   // Organization routes
-  app.post("/api/organizations", isAuthenticated, async (req: any, res) => {
+  app.post("/api/organizations", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      // Use default user for public access
+      const userId = "public-user";
       const organizationData = insertOrganizationSchema.parse({
         ...req.body,
         ownerId: userId,
@@ -39,9 +40,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/organizations", isAuthenticated, async (req: any, res) => {
+  app.get("/api/organizations", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       const organizations = await storage.getUserOrganizations(userId);
       res.json(organizations);
     } catch (error) {
@@ -50,16 +51,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/organizations/:id", isAuthenticated, async (req: any, res) => {
+  app.get("/api/organizations/:id", async (req: any, res) => {
     try {
       const organizationId = parseInt(req.params.id);
-      const userId = req.user.claims.sub;
-      
-      // Check if user is member of the organization
-      const isMember = await storage.isOrganizationMember(organizationId, userId);
-      if (!isMember) {
-        return res.status(403).json({ message: "Access denied" });
-      }
       
       const organization = await storage.getOrganization(organizationId);
       if (!organization) {
@@ -74,10 +68,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Dashboard stats
-  app.get("/api/organizations/:id/stats", isAuthenticated, async (req: any, res) => {
+  app.get("/api/organizations/:id/stats", async (req: any, res) => {
     try {
       const organizationId = parseInt(req.params.id);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       
       const isMember = await storage.isOrganizationMember(organizationId, userId);
       if (!isMember) {
@@ -93,9 +87,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Circle routes
-  app.post("/api/circles", isAuthenticated, async (req: any, res) => {
+  app.post("/api/circles", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       const circleData = insertCircleSchema.parse(req.body);
       
       // Check if user is member of the organization
@@ -113,10 +107,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Dashboard statistics route
-  app.get("/api/organizations/:orgId/dashboard-stats", isAuthenticated, async (req: any, res) => {
+  app.get("/api/organizations/:orgId/dashboard-stats", async (req: any, res) => {
     try {
       const organizationId = parseInt(req.params.orgId);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       
       const isMember = await storage.isOrganizationMember(organizationId, userId);
       if (!isMember) {
@@ -131,10 +125,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/organizations/:orgId/circles", isAuthenticated, async (req: any, res) => {
+  app.get("/api/organizations/:orgId/circles", async (req: any, res) => {
     try {
       const organizationId = parseInt(req.params.orgId);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       
       const isMember = await storage.isOrganizationMember(organizationId, userId);
       if (!isMember) {
@@ -149,10 +143,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/circles/:id", isAuthenticated, async (req: any, res) => {
+  app.get("/api/circles/:id", async (req: any, res) => {
     try {
       const circleId = parseInt(req.params.id);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       
       const circle = await storage.getCircle(circleId);
       if (!circle) {
@@ -171,10 +165,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/circles/:id", isAuthenticated, async (req: any, res) => {
+  app.put("/api/circles/:id", async (req: any, res) => {
     try {
       const circleId = parseInt(req.params.id);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       const updates = insertCircleSchema.partial().parse(req.body);
       
       const circle = await storage.getCircle(circleId);
@@ -195,10 +189,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/circles/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/circles/:id", async (req: any, res) => {
     try {
       const circleId = parseInt(req.params.id);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       
       const circle = await storage.getCircle(circleId);
       if (!circle) {
@@ -219,9 +213,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Role routes
-  app.post("/api/roles", isAuthenticated, async (req: any, res) => {
+  app.post("/api/roles", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       const roleData = insertRoleSchema.parse(req.body);
       
       const circle = await storage.getCircle(roleData.circleId);
@@ -242,10 +236,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/circles/:circleId/roles", isAuthenticated, async (req: any, res) => {
+  app.get("/api/circles/:circleId/roles", async (req: any, res) => {
     try {
       const circleId = parseInt(req.params.circleId);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       
       const circle = await storage.getCircle(circleId);
       if (!circle) {
@@ -266,10 +260,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get all roles across all circles in an organization
-  app.get("/api/organizations/:id/roles", isAuthenticated, async (req: any, res) => {
+  app.get("/api/organizations/:id/roles", async (req: any, res) => {
     try {
       const organizationId = parseInt(req.params.id);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       
       const isMember = await storage.isOrganizationMember(organizationId, userId);
       if (!isMember) {
@@ -293,10 +287,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/organizations/:orgId/roles/user", isAuthenticated, async (req: any, res) => {
+  app.get("/api/organizations/:orgId/roles/user", async (req: any, res) => {
     try {
       const organizationId = parseInt(req.params.orgId);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       
       const isMember = await storage.isOrganizationMember(organizationId, userId);
       if (!isMember) {
@@ -311,10 +305,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/roles/:id", isAuthenticated, async (req: any, res) => {
+  app.put("/api/roles/:id", async (req: any, res) => {
     try {
       const roleId = parseInt(req.params.id);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       const updates = insertRoleSchema.partial().parse(req.body);
       
       const role = await storage.getRole(roleId);
@@ -340,10 +334,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/roles/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/roles/:id", async (req: any, res) => {
     try {
       const roleId = parseInt(req.params.id);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       
       const role = await storage.getRole(roleId);
       if (!role) {
@@ -369,9 +363,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Tension routes
-  app.post("/api/tensions", isAuthenticated, async (req: any, res) => {
+  app.post("/api/tensions", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       const tensionData = insertTensionSchema.parse({
         ...req.body,
         raisedByUserId: userId,
@@ -396,10 +390,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // AI Assistant endpoint
-  app.get("/api/organizations/:orgId/ai-tips", isAuthenticated, async (req: any, res) => {
+  app.get("/api/organizations/:orgId/ai-tips", async (req: any, res) => {
     try {
       const organizationId = parseInt(req.params.orgId);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       
       const isMember = await storage.isOrganizationMember(organizationId, userId);
       if (!isMember) {
@@ -417,7 +411,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Constitution Q&A endpoint
-  app.post("/api/constitution/ask", isAuthenticated, async (req: any, res) => {
+  app.post("/api/constitution/ask", async (req: any, res) => {
     try {
       const { question } = req.body;
       
@@ -435,10 +429,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/organizations/:orgId/tensions", isAuthenticated, async (req: any, res) => {
+  app.get("/api/organizations/:orgId/tensions", async (req: any, res) => {
     try {
       const organizationId = parseInt(req.params.orgId);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       
       const isMember = await storage.isOrganizationMember(organizationId, userId);
       if (!isMember) {
@@ -454,10 +448,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/circles/:circleId/tensions", isAuthenticated, async (req: any, res) => {
+  app.get("/api/circles/:circleId/tensions", async (req: any, res) => {
     try {
       const circleId = parseInt(req.params.circleId);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       
       const circle = await storage.getCircle(circleId);
       if (!circle) {
@@ -477,10 +471,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/tensions/:id", isAuthenticated, async (req: any, res) => {
+  app.put("/api/tensions/:id", async (req: any, res) => {
     try {
       const tensionId = parseInt(req.params.id);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       const updates = insertTensionSchema.partial().parse(req.body);
       
       const tension = await storage.getTension(tensionId);
@@ -506,10 +500,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/tensions/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/tensions/:id", async (req: any, res) => {
     try {
       const tensionId = parseInt(req.params.id);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       
       const tension = await storage.getTension(tensionId);
       if (!tension) {
@@ -535,9 +529,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Meeting routes
-  app.post("/api/meetings", isAuthenticated, async (req: any, res) => {
+  app.post("/api/meetings", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       const meetingData = insertMeetingSchema.parse(req.body);
       
       const circle = await storage.getCircle(meetingData.circleId);
@@ -558,10 +552,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/organizations/:orgId/meetings", isAuthenticated, async (req: any, res) => {
+  app.get("/api/organizations/:orgId/meetings", async (req: any, res) => {
     try {
       const organizationId = parseInt(req.params.orgId);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       
       const isMember = await storage.isOrganizationMember(organizationId, userId);
       if (!isMember) {
@@ -595,9 +589,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Policy routes
-  app.post("/api/policies", isAuthenticated, async (req: any, res) => {
+  app.post("/api/policies", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       const policyData = insertPolicySchema.parse({
         ...req.body,
         createdByUserId: userId,
@@ -621,10 +615,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/organizations/:orgId/policies", isAuthenticated, async (req: any, res) => {
+  app.get("/api/organizations/:orgId/policies", async (req: any, res) => {
     try {
       const organizationId = parseInt(req.params.orgId);
-      const userId = req.user.claims.sub;
+      const userId = "public-user";
       
       const isMember = await storage.isOrganizationMember(organizationId, userId);
       if (!isMember) {
@@ -640,12 +634,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Storage mode switching endpoints
-  app.get("/api/storage/mode", isAuthenticated, async (req: any, res) => {
+  app.get("/api/storage/mode", async (req: any, res) => {
     const mode = process.env.USE_POSTGRESQL_STORAGE === 'true' ? 'postgresql' : 'notion';
     res.json({ mode });
   });
 
-  app.post("/api/storage/switch", isAuthenticated, async (req: any, res) => {
+  app.post("/api/storage/switch", async (req: any, res) => {
     try {
       const { mode } = req.body;
       
@@ -666,7 +660,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Sync endpoints for data management
-  app.post("/api/sync/manual", isAuthenticated, async (req: any, res) => {
+  app.post("/api/sync/manual", async (req: any, res) => {
     try {
       await syncService.syncAll();
       res.json({ success: true, message: "Manual sync completed" });
@@ -676,18 +670,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/sync/status", isAuthenticated, async (req: any, res) => {
+  app.get("/api/sync/status", async (req: any, res) => {
     const status = syncService.getSyncStatus();
     res.json(status);
   });
 
-  app.post("/api/sync/start", isAuthenticated, async (req: any, res) => {
+  app.post("/api/sync/start", async (req: any, res) => {
     const { intervalMinutes = 15 } = req.body;
     syncService.startAutoSync(intervalMinutes);
     res.json({ success: true, message: `Auto-sync started (${intervalMinutes}min intervals)` });
   });
 
-  app.post("/api/sync/stop", isAuthenticated, async (req: any, res) => {
+  app.post("/api/sync/stop", async (req: any, res) => {
     syncService.stopAutoSync();
     res.json({ success: true, message: "Auto-sync stopped" });
   });
