@@ -455,25 +455,35 @@ export default function Policies() {
       </Dialog>
 
         {/* Policy Discussion Forum - Compact Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <FileText className="h-5 w-5 text-primary" />
+        <Card className="mt-6">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center space-x-2 text-lg">
+              <FileText className="h-4 w-4 text-primary" />
               <span>Policy Discussion Forum</span>
             </CardTitle>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              Participate in collaborative policy discussions
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              Collaborative policy development through structured dialogue
             </p>
           </CardHeader>
-          <CardContent className="p-4">
-            <div 
-              className="polis" 
-              data-conversation_id="9kspyjvpxz"
-              style={{ minHeight: '300px', width: '100%' }}
-            />
+          <CardContent className="p-3">
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+              <div 
+                className="polis" 
+                data-conversation_id="9kspyjvpxz"
+                style={{ 
+                  minHeight: '250px', 
+                  width: '100%',
+                  maxHeight: '350px',
+                  overflow: 'hidden'
+                }}
+              />
+            </div>
+            <p className="text-xs text-gray-400 mt-2 text-center">
+              Share your thoughts on policy proposals above
+            </p>
           </CardContent>
         </Card>
       </div>
-    </>
+    </div>
   );
 }
