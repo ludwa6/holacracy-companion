@@ -11,6 +11,7 @@ import {
   Calendar, 
   FileText, 
   ChartBar, 
+  Network,
   Settings,
   ChevronDown,
   LogOut
@@ -25,6 +26,7 @@ const navigation = [
   { name: "Governance Meetings", href: "/meetings", icon: Calendar },
   { name: "Policies", href: "/policies", icon: FileText },
   { name: "Reports", href: "/reports", icon: ChartBar },
+  { name: "Network Map", href: "/network-map", icon: Network },
 ];
 
 export default function Sidebar() {

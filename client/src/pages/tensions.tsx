@@ -25,6 +25,22 @@ import {
   TrendingUp,
 } from "lucide-react";
 
+// Status normalization function to map Notion statuses to frontend categories
+const normalizeStatus = (status: string): string => {
+  switch (status) {
+    case "In Process":
+      return "Processing";
+    case "Open":
+      return "Open";
+    case "Resolved":
+      return "Resolved";
+    case "Closed":
+      return "Resolved"; // Map closed to resolved for UI purposes
+    default:
+      return status;
+  }
+};
+
 export default function Tensions() {
   const [isNewTensionOpen, setIsNewTensionOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState("all");
@@ -74,18 +90,18 @@ export default function Tensions() {
     return true;
   });
 
-  // Group tensions by status - match actual Notion data statuses
-  const openTensions = filteredTensions.filter((t: any) => t.status === "Open");
-  const processingTensions = filteredTensions.filter((t: any) => t.status === "In Process");
-  const resolvedTensions = filteredTensions.filter((t: any) => t.status === "Resolved");
-  const closedTensions = filteredTensions.filter((t: any) => t.status === "Closed");
+  // Group tensions by normalized status
+  const openTensions = filteredTensions.filter((t: any) => normalizeStatus(t.status) === "Open");
+  const processingTensions = filteredTensions.filter((t: any) => normalizeStatus(t.status) === "Processing");
+  const resolvedTensions = filteredTensions.filter((t: any) => normalizeStatus(t.status) === "Resolved");
+  const closedTensions = filteredTensions.filter((t: any) => normalizeStatus(t.status) === "Resolved"); // Closed maps to resolved
 
-  // Stats calculation - match actual Notion data statuses
+  // Stats calculation using normalized statuses
   const stats = {
     total: tensions.length,
-    open: tensions.filter((t: any) => t.status === "Open").length,
-    processing: tensions.filter((t: any) => t.status === "In Process").length,
-    resolved: tensions.filter((t: any) => t.status === "Resolved").length,
+    open: tensions.filter((t: any) => normalizeStatus(t.status) === "Open").length,
+    processing: tensions.filter((t: any) => normalizeStatus(t.status) === "Processing").length,
+    resolved: tensions.filter((t: any) => normalizeStatus(t.status) === "Resolved").length,
     urgent: tensions.filter((t: any) => t.priority === "High").length,
   };
 

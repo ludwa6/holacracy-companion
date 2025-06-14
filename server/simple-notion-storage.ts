@@ -658,7 +658,7 @@ export class SimpleNotionStorage implements IStorage {
     return {
       circleCount: circles.length,
       roleCount: 4, // You specified 4 roles total
-      openTensionCount: tensions.filter(t => t.status === "In Process").length,
+      openTensionCount: tensions.filter(t => t.status === "In Process" || t.status === "Open").length,
       upcomingMeetingCount: meetings.filter(m => m.status === "Scheduled").length,
     };
   }
