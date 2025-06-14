@@ -506,6 +506,11 @@ export class SimpleNotionStorage implements IStorage {
         const title = page.properties.Title?.title?.[0]?.plain_text || "Untitled Meeting";
         const key = title.trim().toLowerCase();
         
+        // Skip entries with "Undefined" or empty titles
+        if (title === "Undefined" || !title.trim() || title === "Untitled Meeting") {
+          return;
+        }
+        
         // Only add if we haven't seen this title before
         if (!uniqueMeetings.has(key)) {
           uniqueMeetings.set(key, {
@@ -653,7 +658,7 @@ export class SimpleNotionStorage implements IStorage {
     return {
       circleCount: circles.length,
       roleCount: 4, // You specified 4 roles total
-      openTensionCount: tensions.filter(t => t.status === "Open").length,
+      openTensionCount: tensions.filter(t => t.status === "In Process").length,
       upcomingMeetingCount: meetings.filter(m => m.status === "Scheduled").length,
     };
   }
