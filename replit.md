@@ -117,6 +117,7 @@ Changelog:
 - June 14, 2025: Ready for public deployment with authentic organizational data
 - June 14, 2025: Added Network Map page with Kumu visualization for Person::Role::Map relationships
 - June 14, 2025: Updated Network Map embed to latest Kumu visualization link
+- June 14, 2025: Added Pol.is collaborative policy development tool to Policies page
 ```
 
 ## User Preferences

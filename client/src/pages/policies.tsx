@@ -446,6 +446,28 @@ export default function Policies() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Collaborative Policy Development */}
+      <div className="mt-8">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <FileText className="h-5 w-5 text-primary" />
+              <span>Collaborative Policy Development</span>
+            </CardTitle>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Engage in collaborative discussions to develop and refine organizational policies
+            </p>
+          </CardHeader>
+          <CardContent>
+            <div 
+              className="polis" 
+              data-conversation_id="9kspyjvpxz"
+              style={{ minHeight: '500px' }}
+            />
+          </CardContent>
+        </Card>
+      </div>
     </>
   );
 }
