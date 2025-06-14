@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from "@/components/layout/header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -47,7 +47,10 @@ export default function Policies() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Query policies - using mock organization ID 1 for now
+  // Pol.is embed URL for the conversation
+  const polisEmbedUrl = "https://pol.is/9kspyjvpxz";
+
+  // Query policies
   const { data: policies = [], isLoading: policiesLoading } = useQuery({
     queryKey: ["/api/organizations/1/policies"],
     enabled: true,
@@ -467,20 +470,38 @@ export default function Policies() {
           </CardHeader>
           <CardContent className="p-3">
             <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+              <div className="mb-2">
+                <p className="text-sm text-gray-600 dark:text-gray-300">
+                  Policy Discussion Platform - Share your views on organizational policies
+                </p>
+              </div>
               <div 
-                className="polis" 
+                className="polis relative" 
                 data-conversation_id="9kspyjvpxz"
+                data-page_id="PolicyDiscussion"
                 style={{ 
-                  minHeight: '250px', 
+                  minHeight: '300px', 
                   width: '100%',
-                  maxHeight: '350px',
-                  overflow: 'hidden'
+                  maxHeight: '400px',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '8px',
+                  backgroundColor: 'white'
                 }}
-              />
+              >
+                {/* Fallback content while Pol.is loads */}
+                <div className="absolute inset-0 flex items-center justify-center text-gray-500 text-sm">
+                  <div className="text-center">
+                    <div className="mb-2">🗣️ Policy Discussion Loading...</div>
+                    <p className="text-xs">Interactive policy discussion will appear here</p>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-3 pt-2 border-t border-gray-200 dark:border-gray-600">
+                <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
+                  Participate in collaborative policy development through structured dialogue
+                </p>
+              </div>
             </div>
-            <p className="text-xs text-gray-400 mt-2 text-center">
-              Share your thoughts on policy proposals above
-            </p>
           </CardContent>
         </Card>
       </div>
