@@ -389,6 +389,11 @@ export default function Policies() {
           </CardContent>
         </Card>
 
+        {/* CRITICAL TEST - SHOULD BE VISIBLE */}
+        <div style={{backgroundColor: 'red', color: 'white', padding: '50px', fontSize: '48px', fontWeight: 'bold', border: '10px solid yellow', textAlign: 'center', zIndex: 9999}}>
+          CRITICAL TEST: CAN YOU SEE THIS RED BOX?
+        </div>
+
         {/* Policy Discussion Forum */}
         <Card className="mt-6 border-2 border-blue-500">
           <CardHeader className="pb-3 bg-blue-50 dark:bg-blue-900">
