@@ -27,30 +27,7 @@ export default function Policies() {
     <div className="container mx-auto p-6 space-y-8">
       <Header title="Policies" />
       
-      {/* Section 1: Pol.is Integration */}
-      <div className="border-2 border-purple-500 rounded-lg">
-        <div className="bg-purple-50 p-6 border-b-2 border-purple-200">
-          <h2 className="text-xl font-bold text-purple-900 mb-2">
-            Pol.is Collaborative Policy Development
-          </h2>
-          <p className="text-purple-700">
-            Real-time consensus building and opinion mapping platform
-          </p>
-        </div>
-        <div className="p-4 bg-white" style={{ minHeight: '650px' }}>
-          <iframe
-            src="https://pol.is/9kspyjvpxz"
-            width="100%"
-            height="600"
-            frameBorder="0"
-            title="Pol.is Policy Discussion"
-            sandbox="allow-scripts allow-same-origin allow-forms"
-            style={{ display: 'block', maxWidth: '100%' }}
-          />
-        </div>
-      </div>
-
-      {/* Section 2: HolaFlow Policies from Notion */}
+      {/* Section 1: HolaFlow Policies from Notion */}
       <div className="border-2 border-green-500 rounded-lg">
         <div className="bg-green-50 p-6 border-b-2 border-green-200">
           <h2 className="text-xl font-bold text-green-900 mb-2">
@@ -83,6 +60,29 @@ export default function Policies() {
               <p className="text-green-600 mb-2">Loading policies from Notion...</p>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Section 2: Pol.is Integration */}
+      <div className="border-2 border-purple-500 rounded-lg">
+        <div className="bg-purple-50 p-6 border-b-2 border-purple-200">
+          <h2 className="text-xl font-bold text-purple-900 mb-2">
+            Pol.is Collaborative Policy Development
+          </h2>
+          <p className="text-purple-700">
+            Real-time consensus building and opinion mapping platform
+          </p>
+        </div>
+        <div className="p-4 bg-white" style={{ minHeight: '650px' }}>
+          <iframe
+            src="https://pol.is/9kspyjvpxz"
+            width="100%"
+            height="600"
+            frameBorder="0"
+            title="Pol.is Policy Discussion"
+            sandbox="allow-scripts allow-same-origin allow-forms"
+            style={{ display: 'block', maxWidth: '100%' }}
+          />
         </div>
       </div>
 
