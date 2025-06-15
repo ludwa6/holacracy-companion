@@ -96,7 +96,7 @@ export default function Policies() {
             Real-time consensus building and opinion mapping platform
           </p>
         </div>
-        <div className="p-4 bg-white">
+        <div className="p-6 bg-white">
           <div className="mb-4">
             <p className="text-sm text-purple-600 mb-2">
               Interactive voting on policy statements - agree/disagree to build consensus
@@ -110,16 +110,23 @@ export default function Policies() {
               Open full Pol.is conversation in new tab →
             </a>
           </div>
-          <iframe
-            src="https://pol.is/9kspyjvpxz"
-            width="100%"
-            height="600"
-            frameBorder="0"
-            title="Pol.is Policy Discussion"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation"
-            referrerPolicy="no-referrer-when-downgrade"
-            style={{ border: '1px solid #e5e7eb', borderRadius: '8px' }}
-          />
+          <div className="border-2 border-purple-200 rounded-lg overflow-hidden">
+            <iframe
+              src="https://pol.is/9kspyjvpxz"
+              width="100%"
+              height="600"
+              frameBorder="0"
+              title="Pol.is Policy Discussion"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation"
+              referrerPolicy="no-referrer-when-downgrade"
+              style={{ border: 'none' }}
+            />
+          </div>
+          <div className="mt-4 text-center">
+            <p className="text-sm text-purple-600">
+              Collaborative policy development powered by Pol.is
+            </p>
+          </div>
         </div>
       </div>
 

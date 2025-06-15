@@ -31,6 +31,10 @@ const navigation = [
 
 export default function Sidebar() {
   const [location] = useLocation();
+  
+  const { data: organization } = useQuery({
+    queryKey: ["/api/organizations/1"],
+  });
   // App is now public - no authentication required
   const user = null;
 
@@ -120,7 +124,9 @@ export default function Sidebar() {
             <div className="w-6 h-6 bg-success rounded flex items-center justify-center">
               <Building className="h-3 w-3 text-white" />
             </div>
-            <span className="text-sm font-medium text-gray-900">Acme Corp</span>
+            <span className="text-sm font-medium text-gray-900">
+              {organization?.name || "Loading..."}
+            </span>
           </div>
           <Button variant="ghost" size="sm">
             <ChevronDown className="h-4 w-4" />
