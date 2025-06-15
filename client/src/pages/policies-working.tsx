@@ -44,10 +44,14 @@ export default function PoliciesWorking() {
           </p>
         </div>
         <div className="p-4 bg-white">
-          <div 
-            className="polis" 
-            data-conversation_id="9kspyjvpxz"
-            style={{ minHeight: '600px', width: '100%' }}
+          <iframe
+            src="https://pol.is/9kspyjvpxz"
+            width="100%"
+            height="600"
+            frameBorder="0"
+            title="Pol.is Policy Discussion"
+            className="border-0 rounded"
+            sandbox="allow-scripts allow-same-origin allow-forms"
           />
         </div>
       </div>
