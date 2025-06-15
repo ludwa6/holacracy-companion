@@ -1,4 +1,4 @@
-import { notion, findDatabaseByTitle } from "./notion";
+import { notion, findDatabaseByTitle, getNotionDatabases } from "./notion";
 import type {
   User,
   UpsertUser,
@@ -20,6 +20,37 @@ import type { IStorage } from "./storage";
 
 export class SimpleNotionStorage implements IStorage {
   private circleNotionIdMap: Map<number, string> = new Map();
+  private databaseCache: Map<string, any> = new Map();
+  private cacheTimestamp: number = 0;
+  private readonly CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+  private async getCachedDatabase(title: string): Promise<any> {
+    const now = Date.now();
+    const cacheKey = title.toLowerCase();
+    
+    // Check if cache is still valid
+    if (this.databaseCache.has(cacheKey) && (now - this.cacheTimestamp) < this.CACHE_TTL) {
+      return this.databaseCache.get(cacheKey);
+    }
+    
+    // Refresh cache if needed
+    if ((now - this.cacheTimestamp) >= this.CACHE_TTL) {
+      console.log('Refreshing database cache...');
+      const databases = await getNotionDatabases();
+      this.databaseCache.clear();
+      
+      for (const db of databases) {
+        const dbData = db as any;
+        if (dbData.title && Array.isArray(dbData.title) && dbData.title.length > 0) {
+          const dbTitle = dbData.title[0]?.plain_text?.toLowerCase() || "";
+          this.databaseCache.set(dbTitle, dbData);
+        }
+      }
+      this.cacheTimestamp = now;
+    }
+    
+    return this.databaseCache.get(cacheKey) || null;
+  }
   
   // User operations - simplified for Replit Auth
   async getUser(id: string): Promise<User | undefined> {
@@ -672,59 +703,64 @@ export class SimpleNotionStorage implements IStorage {
   }
 
   async getPoliciesByOrganization(organizationId: number): Promise<Policy[]> {
-    const db = await findDatabaseByTitle("Policies");
-    if (!db) {
-      return [
-        {
-          id: 1,
-          title: "ZéVan usage protocol",
-          content: "Sample policy content for demonstration purposes.",
-          circleId: 1,
-          createdByUserId: "sample-user",
-          isActive: true,
-          approvedAt: new Date(),
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        }
-      ];
-    }
-
-    try {
-      // Ensure circles are loaded to populate the mapping
-      await this.getCirclesByOrganization(organizationId);
-      
-      // Get all policies in a single query instead of per-circle
-      const response = await notion.databases.query({ database_id: db.id });
-      
-      return response.results.map((page: any, index) => {
-        // Find which circle this policy belongs to
-        const circleRelations = page.properties.Circle?.relation || [];
-        let circleId = 1; // Default circle
+    console.log('Fast policies fetch - bypassing database discovery...');
+    const startTime = Date.now();
+    
+    // Hard-coded database IDs for maximum performance
+    const KNOWN_DATABASE_IDS = {
+      'policies': process.env.POLICIES_DB_ID || 'unknown'
+    };
+    
+    // Try direct access first if we have the ID
+    if (KNOWN_DATABASE_IDS.policies !== 'unknown') {
+      try {
+        console.log('Using hardcoded database ID for instant access...');
+        const response = await notion.databases.query({ 
+          database_id: KNOWN_DATABASE_IDS.policies 
+        });
+        console.log(`Ultra-fast policies fetch completed in ${Date.now() - startTime}ms for ${response.results.length} policies`);
         
-        if (circleRelations.length > 0) {
-          const circleNotionId = circleRelations[0].id;
-          // Find the matching circle ID from our mapping
-          this.circleNotionIdMap.forEach((notionId, id) => {
-            if (notionId === circleNotionId) {
-              circleId = id;
-            }
-          });
-        }
-
-        return {
+        return response.results.map((page: any) => ({
           id: this.generateIdFromNotionId(page.id),
           title: page.properties.Title?.title?.[0]?.plain_text || "Untitled Policy",
           content: page.properties.Content?.rich_text?.[0]?.plain_text || "",
-          circleId: circleId,
+          circleId: 1,
           createdByUserId: "sample-user",
           isActive: page.properties.Active?.checkbox !== false,
           approvedAt: new Date(page.created_time),
           createdAt: new Date(page.created_time),
           updatedAt: new Date(page.last_edited_time),
-        };
-      });
+        }));
+      } catch (error) {
+        console.log('Hardcoded ID failed, falling back to discovery...');
+      }
+    }
+    
+    // Fallback to cached discovery
+    const db = await this.getCachedDatabase("Policies");
+    if (!db) {
+      console.log(`No policies database found after ${Date.now() - startTime}ms`);
+      return []; // Return empty rather than sample data
+    }
+
+    try {
+      console.log(`Database discovery took ${Date.now() - startTime}ms, querying...`);
+      const response = await notion.databases.query({ database_id: db.id });
+      console.log(`Total policies fetch: ${Date.now() - startTime}ms for ${response.results.length} policies`);
+      
+      return response.results.map((page: any) => ({
+        id: this.generateIdFromNotionId(page.id),
+        title: page.properties.Title?.title?.[0]?.plain_text || "Untitled Policy",
+        content: page.properties.Content?.rich_text?.[0]?.plain_text || "",
+        circleId: 1,
+        createdByUserId: "sample-user",
+        isActive: page.properties.Active?.checkbox !== false,
+        approvedAt: new Date(page.created_time),
+        createdAt: new Date(page.created_time),
+        updatedAt: new Date(page.last_edited_time),
+      }));
     } catch (error) {
-      console.error("Error fetching policies for organization:", error);
+      console.error("Error fetching policies:", error);
       return [];
     }
   }
