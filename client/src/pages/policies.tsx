@@ -27,15 +27,8 @@ export default function Policies() {
     <div className="container mx-auto p-6 space-y-8">
       <Header title="Policies" />
       
-      {/* Status Update */}
-      <div className="bg-green-50 border-l-4 border-green-400 p-4 rounded-r-lg">
-        <p className="text-sm font-medium text-green-800">
-          ✓ Milestone: All policy collaboration tools integrated and functional
-        </p>
-      </div>
-
       {/* Section 1: Pol.is Integration */}
-      <div className="border-2 border-purple-500 rounded-lg overflow-hidden">
+      <div className="border-2 border-purple-500 rounded-lg">
         <div className="bg-purple-50 p-6 border-b-2 border-purple-200">
           <h2 className="text-xl font-bold text-purple-900 mb-2">
             Pol.is Collaborative Policy Development
@@ -43,28 +36,22 @@ export default function Policies() {
           <p className="text-purple-700">
             Real-time consensus building and opinion mapping platform
           </p>
-          <p className="text-purple-800 font-medium mt-4">
-            Participate in live policy discussions with visual consensus mapping
-          </p>
         </div>
         <div className="p-4 bg-white">
-          <div className="w-full h-[600px] border rounded overflow-hidden">
-            <iframe
-              src="https://pol.is/9kspyjvpxz"
-              width="100%"
-              height="100%"
-              frameBorder="0"
-              title="Pol.is Policy Discussion"
-              className="border-0"
-              sandbox="allow-scripts allow-same-origin allow-forms"
-            />
-          </div>
+          <iframe
+            src="https://pol.is/9kspyjvpxz"
+            width="100%"
+            height="600"
+            style={{ border: 'none', borderRadius: '8px' }}
+            title="Pol.is Policy Discussion"
+            sandbox="allow-scripts allow-same-origin allow-forms"
+          />
         </div>
       </div>
 
       {/* Section 2: HolaFlow Policies from Notion */}
-      <div className="border-2 border-green-500 rounded-lg overflow-hidden">
-        <div className="bg-green-50 p-6">
+      <div className="border-2 border-green-500 rounded-lg">
+        <div className="bg-green-50 p-6 border-b-2 border-green-200">
           <h2 className="text-xl font-bold text-green-900 mb-2">
             Organization Policies from Notion Database
           </h2>
@@ -72,7 +59,7 @@ export default function Policies() {
             Live policies data from your Notion workspace
           </p>
         </div>
-        <div className="p-6">
+        <div className="p-6 bg-white">
           {Array.isArray(policies) && policies.length > 0 ? (
             <div className="space-y-4">
               {policies.map((policy) => (
@@ -92,8 +79,7 @@ export default function Policies() {
             </div>
           ) : (
             <div className="text-center py-8">
-              <p className="text-green-600 mb-2">No policies found in your Notion database.</p>
-              <p className="text-sm text-green-500">Policies will appear here when added to your Notion workspace.</p>
+              <p className="text-green-600 mb-2">Loading policies from Notion...</p>
             </div>
           )}
         </div>
