@@ -102,14 +102,19 @@ export default function Policies() {
             <p className="text-sm text-purple-700 mb-2 font-medium">
               🗳️ Interactive voting on policy statements - agree/disagree to build consensus
             </p>
-            <a 
-              href="https://pol.is/9kspyjvpxz" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="inline-flex items-center text-purple-700 underline hover:text-purple-900 text-sm font-medium"
-            >
-              Open full Pol.is conversation in new tab →
-            </a>
+            <div className="flex items-center justify-between">
+              <a 
+                href="https://pol.is/9kspyjvpxz" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="inline-flex items-center text-purple-700 underline hover:text-purple-900 text-sm font-medium"
+              >
+                Open full Pol.is conversation in new tab →
+              </a>
+              <span className="text-xs text-purple-600 bg-white px-2 py-1 rounded">
+                Recommended for best experience
+              </span>
+            </div>
           </div>
           
           <div className="border border-purple-200 rounded-lg p-3 bg-gray-50">
@@ -118,21 +123,36 @@ export default function Policies() {
               <iframe
                 src="https://pol.is/9kspyjvpxz"
                 width="100%"
-                height="600"
+                height="1200"
                 frameBorder="0"
                 title="Pol.is Policy Discussion"
                 style={{
                   display: 'block',
                   border: 'none',
                   width: '100%',
-                  height: '600px',
-                  minHeight: '600px'
+                  height: '1200px',
+                  minHeight: '1200px'
                 }}
               />
             </div>
-            <div className="mt-3 p-2 bg-white border border-gray-300 rounded text-center">
-              <p className="text-xs text-gray-600">Interactive Pol.is conversation loaded above</p>
-              <p className="text-xs text-gray-500 mt-1">Click and participate to build policy consensus</p>
+            <div className="mt-3 p-3 bg-white border border-gray-300 rounded">
+              <div className="text-center mb-2">
+                <p className="text-xs text-gray-600">Interactive Pol.is conversation loaded above</p>
+                <p className="text-xs text-gray-500 mt-1">Scroll within the conversation area to access all features</p>
+              </div>
+              <div className="border-t pt-2">
+                <a 
+                  href="https://pol.is/9kspyjvpxz" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="block w-full text-center bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium py-2 px-4 rounded transition-colors"
+                >
+                  Open Full Conversation in New Tab
+                </a>
+                <p className="text-xs text-gray-500 text-center mt-1">
+                  For complete functionality and better mobile experience
+                </p>
+              </div>
             </div>
           </div>
           

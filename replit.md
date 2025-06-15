@@ -126,6 +126,7 @@ Changelog:
 - June 15, 2025: Fixed organization name display to show "VdL Farm" instead of "Sample Organization" placeholder
 - June 15, 2025: Enhanced Pol.is section with proper visual encapsulation including status indicators and clear boundaries
 - June 15, 2025: Implemented comprehensive iframe rendering fix with multiple content sections after embedded conversation to prevent page cutoffs
+- June 15, 2025: Resolved iframe visibility issue by increasing height to 1200px and adding prominent call-to-action for full conversation access
 ```
 
 ## User Preferences
