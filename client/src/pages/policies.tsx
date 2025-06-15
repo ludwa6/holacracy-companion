@@ -99,16 +99,28 @@ export default function Policies() {
           </p>
         </div>
         <div className="p-4 bg-white">
+          <div className="mb-4">
+            <p className="text-sm text-purple-600 mb-2">
+              Interactive voting on policy statements - agree/disagree to build consensus
+            </p>
+            <a 
+              href="https://pol.is/9kspyjvpxz" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="text-purple-700 underline hover:text-purple-900"
+            >
+              Open full Pol.is conversation in new tab →
+            </a>
+          </div>
           <iframe
             src="https://pol.is/9kspyjvpxz"
             width="100%"
             height="600"
             frameBorder="0"
             title="Pol.is Policy Discussion"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-            allow="fullscreen"
-            loading="lazy"
-            style={{ border: 'none', borderRadius: '4px' }}
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation"
+            referrerPolicy="no-referrer-when-downgrade"
+            style={{ border: '1px solid #e5e7eb', borderRadius: '8px' }}
           />
         </div>
       </div>
