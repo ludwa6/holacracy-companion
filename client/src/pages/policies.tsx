@@ -48,15 +48,17 @@ export default function Policies() {
           </p>
         </div>
         <div className="p-4 bg-white">
-          <iframe
-            src="https://pol.is/9kspyjvpxz"
-            width="100%"
-            height="600"
-            frameBorder="0"
-            title="Pol.is Policy Discussion"
-            className="border-0 rounded"
-            sandbox="allow-scripts allow-same-origin allow-forms"
-          />
+          <div className="w-full h-[600px] border rounded overflow-hidden">
+            <iframe
+              src="https://pol.is/9kspyjvpxz"
+              width="100%"
+              height="100%"
+              frameBorder="0"
+              title="Pol.is Policy Discussion"
+              className="border-0"
+              sandbox="allow-scripts allow-same-origin allow-forms"
+            />
+          </div>
         </div>
       </div>
 
