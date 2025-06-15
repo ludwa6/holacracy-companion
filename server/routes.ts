@@ -299,17 +299,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Access denied" });
       }
       
-      // Get all circles for this organization
-      const circles = await storage.getCirclesByOrganization(organizationId);
-      
-      // Get roles for each circle and flatten the results
-      const allRoles = [];
-      for (const circle of circles) {
-        const circleRoles = await storage.getRolesByCircle(circle.id);
-        allRoles.push(...circleRoles);
+      // Use optimized method to get all roles at once
+      if (typeof storage.getRolesByOrganization === 'function') {
+        const allRoles = await storage.getRolesByOrganization(organizationId);
+        res.json(allRoles);
+      } else {
+        // Fallback to circle-by-circle approach
+        const circles = await storage.getCirclesByOrganization(organizationId);
+        const allRoles = [];
+        for (const circle of circles) {
+          const circleRoles = await storage.getRolesByCircle(circle.id);
+          allRoles.push(...circleRoles);
+        }
+        res.json(allRoles);
       }
-      
-      res.json(allRoles);
     } catch (error) {
       console.error("Error fetching organization roles:", error);
       res.status(500).json({ message: "Failed to fetch organization roles" });

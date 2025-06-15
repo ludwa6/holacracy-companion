@@ -344,8 +344,74 @@ export class SimpleNotionStorage implements IStorage {
     // Archive implementation would go here
   }
 
+  async getRolesByOrganization(organizationId: number): Promise<Role[]> {
+    const db = await findDatabaseByTitle("Roles");
+    if (!db) {
+      return [
+        {
+          id: 1,
+          name: "Lead Link",
+          purpose: "To hold the Circle's Purpose",
+          domain: "Role assignments within the Circle",
+          accountabilities: ["Decision Making", "Resource Management"],
+          circleId: 1,
+          assignedUserId: null,
+          isCore: true,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        }
+      ];
+    }
+
+    try {
+      // Ensure circles are loaded to populate the mapping
+      await this.getCirclesByOrganization(organizationId);
+      
+      // Get all roles in a single query instead of per-circle
+      const response = await notion.databases.query({ database_id: db.id });
+      
+      return response.results.map((page: any, index) => {
+        // Find which circle this role belongs to
+        const circleRelations = page.properties.Circle?.relation || [];
+        let circleId = 1; // Default circle
+        
+        if (circleRelations.length > 0) {
+          const circleNotionId = circleRelations[0].id;
+          // Find the matching circle ID from our mapping
+          for (const [id, notionId] of this.circleNotionIdMap.entries()) {
+            if (notionId === circleNotionId) {
+              circleId = id;
+              break;
+            }
+          }
+        }
+
+        const assignedUser = page.properties.AssignedUser?.people?.[0];
+        return {
+          id: this.generateIdFromNotionId(page.id),
+          name: page.properties.Name?.title?.[0]?.plain_text || "Untitled Role",
+          purpose: page.properties.Purpose?.rich_text?.[0]?.plain_text || null,
+          domain: page.properties.Domain?.rich_text?.[0]?.plain_text || null,
+          accountabilities: page.properties.Accountabilities?.multi_select?.map((item: any) => item.name) || [],
+          circleId: circleId,
+          assignedUserId: assignedUser?.id || null,
+          assignedUserName: assignedUser?.name || null,
+          assignedUserEmail: assignedUser?.person?.email || null,
+          isCore: page.properties.CoreRole?.checkbox || false,
+          isActive: page.properties.Active?.checkbox !== false,
+          createdAt: new Date(page.created_time),
+          updatedAt: new Date(page.last_edited_time),
+        };
+      });
+    } catch (error) {
+      console.error("Error fetching roles for organization:", error);
+      return [];
+    }
+  }
+
   async getUserRoles(userId: string, organizationId: number): Promise<Role[]> {
-    const allRoles = await this.getRolesByCircle(1);
+    const allRoles = await this.getRolesByOrganization(organizationId);
     return allRoles.filter(role => role.assignedUserId === userId);
   }
 

@@ -49,6 +49,7 @@ export interface IStorage {
   // Role operations
   createRole(role: InsertRole): Promise<Role>;
   getRolesByCircle(circleId: number): Promise<Role[]>;
+  getRolesByOrganization(organizationId: number): Promise<Role[]>;
   getRole(id: number): Promise<Role | undefined>;
   updateRole(id: number, updates: Partial<InsertRole>): Promise<Role>;
   deleteRole(id: number): Promise<void>;
@@ -216,6 +217,25 @@ export class DatabaseStorage implements IStorage {
 
   async deleteRole(id: number): Promise<void> {
     await db.update(roles).set({ isActive: false }).where(eq(roles.id, id));
+  }
+
+  async getRolesByOrganization(organizationId: number): Promise<Role[]> {
+    const result = await db
+      .select({
+        role: roles,
+        user: users
+      })
+      .from(roles)
+      .innerJoin(circles, eq(roles.circleId, circles.id))
+      .leftJoin(users, eq(roles.assignedUserId, users.id))
+      .where(and(eq(circles.organizationId, organizationId), eq(roles.isActive, true)))
+      .orderBy(asc(roles.name));
+    
+    return result.map(r => ({
+      ...r.role,
+      assignedUserName: r.user ? `${r.user.firstName || ''} ${r.user.lastName || ''}`.trim() : null,
+      assignedUserEmail: r.user?.email || null
+    }));
   }
 
   async getUserRoles(userId: string, organizationId: number): Promise<Role[]> {
