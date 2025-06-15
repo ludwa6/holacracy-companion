@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from "@/components/layout/header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,13 +7,15 @@ import { Button } from "@/components/ui/button";
 export default function PoliciesMinimal() {
   const [newComment, setNewComment] = useState("");
 
-  const { data: policies = [], isLoading } = useQuery({
+  const { data: policies = [], isLoading, error: policiesError } = useQuery({
     queryKey: ["/api/organizations/1/policies"],
   });
 
   const { data: circles = [] } = useQuery({
     queryKey: ["/api/organizations/1/circles"],
   });
+
+  // Pol.is will auto-initialize from the script tag - no manual init needed
 
   const handleAddComment = () => {
     if (!newComment.trim()) return;
@@ -52,41 +54,52 @@ export default function PoliciesMinimal() {
               Participate in live policy discussions with visual consensus mapping
             </p>
           </div>
-          <iframe
-            src="https://pol.is/demo"
-            width="100%"
-            height="600"
-            frameBorder="0"
-            title="Pol.is Policy Discussion Platform"
-            className="border-0"
-          />
+          <div 
+            className="polis" 
+            data-conversation_id="9kspyjvpxz"
+            style={{ minHeight: '600px' }}
+          ></div>
         </CardContent>
       </Card>
 
-      {/* Policies List */}
-      <Card className="mb-8">
-        <CardHeader>
-          <CardTitle>Organization Policies</CardTitle>
+      {/* Policies List - Original HolaFlow Feature */}
+      <Card className="mb-8 border-2 border-green-500">
+        <CardHeader className="bg-green-50">
+          <CardTitle className="text-xl text-green-900">Organization Policies from Notion Database</CardTitle>
+          <p className="text-sm text-green-700">
+            Live policies data from your Notion workspace
+          </p>
         </CardHeader>
-        <CardContent>
-          {Array.isArray(policies) && policies.length > 0 ? (
+        <CardContent className="p-6">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
+              <span className="ml-3 text-green-700">Loading policies from Notion...</span>
+            </div>
+          ) : Array.isArray(policies) && policies.length > 0 ? (
             <div className="space-y-4">
               {policies.map((policy: any) => (
-                <div key={policy.id} className="p-4 border rounded-lg">
-                  <h3 className="font-bold">{policy.title}</h3>
-                  <p className="text-gray-600 mt-2">{policy.content}</p>
-                  <div className="mt-2">
-                    <span className={`px-2 py-1 rounded text-xs ${
-                      policy.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                <div key={policy.id} className="p-6 border-2 border-green-200 rounded-lg bg-green-50">
+                  <h3 className="font-bold text-lg text-green-900 mb-3">{policy.title}</h3>
+                  <p className="text-green-800 mb-4 leading-relaxed">{policy.content}</p>
+                  <div className="flex items-center justify-between">
+                    <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                      policy.isActive ? 'bg-green-200 text-green-900' : 'bg-gray-200 text-gray-700'
                     }`}>
-                      {policy.isActive ? 'Active' : 'Archived'}
+                      {policy.isActive ? 'Active Policy' : 'Archived'}
+                    </span>
+                    <span className="text-sm text-green-600">
+                      Circle: {policy.circleId} | Updated: {new Date(policy.updatedAt).toLocaleDateString()}
                     </span>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-gray-500">No policies found.</p>
+            <div className="text-center py-8">
+              <p className="text-green-600 mb-2">No policies found in your Notion database.</p>
+              <p className="text-sm text-green-500">Policies will appear here when added to your Notion workspace.</p>
+            </div>
           )}
         </CardContent>
       </Card>
