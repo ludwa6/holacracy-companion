@@ -361,53 +361,20 @@ export default function Policies() {
             Large-scale democratic input and consensus building on organizational policies
           </p>
         </CardHeader>
-        <CardContent className="p-0 bg-white dark:bg-gray-900">
-          <div className="bg-green-50 dark:bg-green-950 p-4 border-b border-green-200 dark:border-green-800">
-            <div className="mb-4">
-              <p className="text-base font-semibold text-green-900 dark:text-green-100">
-                Real-time Policy Consensus Building Platform
-              </p>
-              <p className="text-sm text-green-700 dark:text-green-300 mt-1">
-                Engage with organizational policies through structured democratic participation and opinion mapping
-              </p>
-            </div>
-          </div>
-          <div className="h-[600px] w-full bg-green-100 dark:bg-green-900 rounded-lg border-2 border-green-300 dark:border-green-700 flex items-center justify-center">
-            <div className="text-center p-8">
-              <div className="mb-4">
-                <FileText className="h-16 w-16 text-green-600 dark:text-green-400 mx-auto mb-4" />
-              </div>
-              <h3 className="text-xl font-bold text-green-900 dark:text-green-100 mb-2">
-                Pol.is Integration Ready
-              </h3>
-              <p className="text-green-700 dark:text-green-300 mb-4 max-w-md">
-                This space is configured for Pol.is collaborative policy development. 
-                Connect your organization's Pol.is conversation URL to enable real-time consensus building.
-              </p>
-              <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-green-200 dark:border-green-600">
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                  <strong>Integration Features:</strong>
-                </p>
-                <ul className="text-xs text-gray-500 dark:text-gray-500 space-y-1 text-left">
-                  <li>• Real-time opinion clustering</li>
-                  <li>• Democratic consensus mapping</li>
-                  <li>• Anonymous participation options</li>
-                  <li>• Large-scale policy input collection</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          <div className="bg-green-50 dark:bg-green-950 p-4 border-t border-green-200 dark:border-green-800">
-            <div className="text-center">
-              <p className="text-sm font-medium text-green-800 dark:text-green-200 mb-2">
-                Participate in democratic policy development through opinion clustering and consensus mapping
-              </p>
-              <div className="flex justify-center space-x-6 text-xs text-green-600 dark:text-green-400">
-                <span>• Submit your perspectives</span>
-                <span>• Vote on policy statements</span>
-                <span>• View consensus patterns</span>
-                <span>• Find common ground</span>
-              </div>
+        <CardContent className="p-4">
+          <div className="bg-green-50 dark:bg-green-950 rounded-lg p-6 text-center">
+            <h3 className="text-xl font-bold text-green-900 dark:text-green-100 mb-4">
+              Pol.is Integration Ready
+            </h3>
+            <p className="text-green-700 dark:text-green-300 mb-6">
+              This space is configured for Pol.is collaborative policy development. 
+              Connect your organization's Pol.is conversation URL to enable real-time consensus building.
+            </p>
+            <div className="grid grid-cols-2 gap-4 text-sm text-green-600 dark:text-green-400">
+              <div>• Real-time opinion clustering</div>
+              <div>• Democratic consensus mapping</div>
+              <div>• Anonymous participation options</div>
+              <div>• Large-scale policy input collection</div>
             </div>
           </div>
         </CardContent>
