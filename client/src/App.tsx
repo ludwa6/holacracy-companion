@@ -9,7 +9,7 @@ import OrganizationStructure from "@/pages/organization-structure";
 import Roles from "@/pages/roles";
 import Tensions from "@/pages/tensions";
 import Meetings from "@/pages/meetings";
-import Policies from "@/pages/policies-minimal";
+import Policies from "@/pages/policies-working";
 import Reports from "@/pages/reports";
 import NetworkMap from "@/pages/network-map";
 import Landing from "@/pages/landing";
