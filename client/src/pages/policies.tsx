@@ -117,42 +117,42 @@ export default function Policies() {
             </div>
           </div>
           
-          <div className="border border-purple-200 rounded-lg p-3 bg-gray-50">
-            <p className="text-xs text-purple-600 mb-2 font-semibold">EMBEDDED CONVERSATION</p>
-            <div className="bg-white border border-gray-300 rounded p-1">
+          <div className="border border-purple-200 rounded-lg p-4 bg-gray-50">
+            <div className="text-center mb-4">
+              <p className="text-sm text-purple-600 font-semibold mb-2">INTERACTIVE POLICY CONVERSATION</p>
+              <p className="text-xs text-gray-600 mb-3">
+                The embedded conversation below has limited visibility. For the best experience, open in a new tab.
+              </p>
+              <a 
+                href="https://pol.is/9kspyjvpxz" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="inline-block bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium py-3 px-6 rounded transition-colors"
+              >
+                Open Full Pol.is Conversation →
+              </a>
+            </div>
+            
+            <div className="bg-white border border-gray-300 rounded overflow-hidden">
               <iframe
                 src="https://pol.is/9kspyjvpxz"
                 width="100%"
-                height="1200"
+                height="400"
                 frameBorder="0"
-                title="Pol.is Policy Discussion"
+                title="Pol.is Policy Discussion Preview"
                 style={{
                   display: 'block',
                   border: 'none',
                   width: '100%',
-                  height: '1200px',
-                  minHeight: '1200px'
+                  height: '400px'
                 }}
               />
             </div>
-            <div className="mt-3 p-3 bg-white border border-gray-300 rounded">
-              <div className="text-center mb-2">
-                <p className="text-xs text-gray-600">Interactive Pol.is conversation loaded above</p>
-                <p className="text-xs text-gray-500 mt-1">Scroll within the conversation area to access all features</p>
-              </div>
-              <div className="border-t pt-2">
-                <a 
-                  href="https://pol.is/9kspyjvpxz" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="block w-full text-center bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium py-2 px-4 rounded transition-colors"
-                >
-                  Open Full Conversation in New Tab
-                </a>
-                <p className="text-xs text-gray-500 text-center mt-1">
-                  For complete functionality and better mobile experience
-                </p>
-              </div>
+            
+            <div className="mt-3 text-center">
+              <p className="text-xs text-gray-500">
+                Preview of Pol.is conversation • Full functionality available in new tab
+              </p>
             </div>
           </div>
           
@@ -204,6 +204,37 @@ export default function Policies() {
           real-time collaborative consensus building through Pol.is integration.
         </div>
       </div>
+
+      {/* Clear page footer to ensure proper scrolling */}
+      <div className="mt-12 border-t border-gray-200 pt-8">
+        <div className="text-center">
+          <h3 className="text-lg font-medium text-gray-900 mb-4">
+            VdL Farm Policy Governance Complete
+          </h3>
+          <div className="flex justify-center space-x-8 text-sm text-gray-600 mb-6">
+            <div className="text-center">
+              <div className="font-semibold text-gray-900">1</div>
+              <div>Active Policy</div>
+            </div>
+            <div className="text-center">
+              <div className="font-semibold text-gray-900">Live</div>
+              <div>Collaboration</div>
+            </div>
+            <div className="text-center">
+              <div className="font-semibold text-gray-900">Ongoing</div>
+              <div>Development</div>
+            </div>
+          </div>
+          <p className="text-sm text-gray-500 max-w-2xl mx-auto">
+            This page demonstrates the integration of traditional policy documentation 
+            with modern collaborative consensus-building tools. The combination enables 
+            transparent, democratic policy development within Holacracy governance frameworks.
+          </p>
+        </div>
+      </div>
+
+      {/* Bottom padding to ensure scrollability */}
+      <div className="h-16"></div>
 
     </div>
   );
