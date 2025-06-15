@@ -339,33 +339,7 @@ export default function Policies() {
         </CardContent>
       </Card>
 
-      {/* Pol.is Collaborative Policy Development */}
-      <Card className="mt-6 border-2 border-green-500">
-        <CardHeader className="bg-green-50">
-          <CardTitle className="text-xl text-green-900">
-            Pol.is Collaborative Policy Development
-          </CardTitle>
-          <p className="text-sm text-green-700">
-            Large-scale democratic input and consensus building
-          </p>
-        </CardHeader>
-        <CardContent className="p-6">
-          <div className="text-center">
-            <h3 className="text-lg font-bold text-green-900 mb-3">
-              Integration Ready
-            </h3>
-            <p className="text-green-700 mb-4">
-              Connect your Pol.is conversation URL for real-time consensus building
-            </p>
-            <div className="text-sm text-green-600">
-              <p>• Real-time opinion clustering</p>
-              <p>• Democratic consensus mapping</p>
-              <p>• Anonymous participation</p>
-              <p>• Large-scale policy input</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+
 
       {/* Policy Discussion Forum */}
       <Card className="mt-6 border-2 border-blue-500 mb-8">
