@@ -87,7 +87,7 @@ export default function Policies() {
       </div>
 
       {/* Section 2: Pol.is Integration */}
-      <div className="border-2 border-purple-500 rounded-lg">
+      <div className="border-2 border-purple-500 rounded-lg bg-white shadow-sm">
         <div className="bg-purple-50 p-6 border-b-2 border-purple-200">
           <h2 className="text-xl font-bold text-purple-900 mb-2">
             Pol.is Collaborative Policy Development
@@ -96,39 +96,52 @@ export default function Policies() {
             Real-time consensus building and opinion mapping platform
           </p>
         </div>
-        <div className="p-6 bg-white">
-          <div className="mb-4">
-            <p className="text-sm text-purple-600 mb-2">
-              Interactive voting on policy statements - agree/disagree to build consensus
+        
+        <div className="p-6">
+          <div className="mb-4 p-3 bg-purple-50 rounded-lg border border-purple-200">
+            <p className="text-sm text-purple-700 mb-2 font-medium">
+              🗳️ Interactive voting on policy statements - agree/disagree to build consensus
             </p>
             <a 
               href="https://pol.is/9kspyjvpxz" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="text-purple-700 underline hover:text-purple-900"
+              className="inline-flex items-center text-purple-700 underline hover:text-purple-900 text-sm font-medium"
             >
               Open full Pol.is conversation in new tab →
             </a>
           </div>
-          <div className="border-2 border-purple-200 rounded-lg overflow-hidden bg-white">
-            <iframe
-              src="https://pol.is/9kspyjvpxz"
-              width="100%"
-              height="600"
-              frameBorder="0"
-              title="Pol.is Policy Discussion"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation"
-              referrerPolicy="no-referrer-when-downgrade"
-              style={{ border: 'none', display: 'block' }}
-            />
+          
+          <div className="relative bg-gray-50 border-2 border-purple-200 rounded-lg p-4">
+            <div className="mb-2">
+              <span className="text-xs text-purple-600 font-medium">EMBEDDED CONVERSATION</span>
+            </div>
+            <div className="border border-gray-300 rounded overflow-hidden bg-white">
+              <iframe
+                src="https://pol.is/9kspyjvpxz"
+                width="100%"
+                height="600"
+                frameBorder="0"
+                title="Pol.is Policy Discussion"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation"
+                referrerPolicy="no-referrer-when-downgrade"
+                style={{ border: 'none', display: 'block', width: '100%', height: '600px' }}
+              />
+            </div>
           </div>
-          <div className="mt-4 p-3 bg-purple-50 border border-purple-200 rounded-lg text-center">
-            <p className="text-sm text-purple-700 font-medium">
-              ✓ Collaborative policy development powered by Pol.is
-            </p>
-            <p className="text-xs text-purple-600 mt-1">
-              Anonymous participation • Real-time consensus mapping
-            </p>
+        </div>
+        
+        <div className="bg-purple-50 border-t-2 border-purple-200 p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span className="text-sm text-purple-700 font-medium">
+                Pol.is Integration Active
+              </span>
+            </div>
+            <span className="text-xs text-purple-600">
+              Anonymous participation • Real-time consensus
+            </span>
           </div>
         </div>
       </div>
