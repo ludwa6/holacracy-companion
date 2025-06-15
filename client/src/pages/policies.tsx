@@ -112,22 +112,38 @@ export default function Policies() {
             </a>
           </div>
           
-          <div className="relative bg-gray-50 border-2 border-purple-200 rounded-lg p-4">
-            <div className="mb-2">
-              <span className="text-xs text-purple-600 font-medium">EMBEDDED CONVERSATION</span>
-            </div>
-            <div className="border border-gray-300 rounded overflow-hidden bg-white">
+          <div className="border border-purple-200 rounded-lg p-3 bg-gray-50">
+            <p className="text-xs text-purple-600 mb-2 font-semibold">EMBEDDED CONVERSATION</p>
+            <div className="bg-white border border-gray-300 rounded p-1">
               <iframe
                 src="https://pol.is/9kspyjvpxz"
                 width="100%"
                 height="600"
                 frameBorder="0"
                 title="Pol.is Policy Discussion"
-                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation"
-                referrerPolicy="no-referrer-when-downgrade"
-                style={{ border: 'none', display: 'block', width: '100%', height: '600px' }}
+                style={{
+                  display: 'block',
+                  border: 'none',
+                  width: '100%',
+                  height: '600px',
+                  minHeight: '600px'
+                }}
               />
             </div>
+            <div className="mt-3 p-2 bg-white border border-gray-300 rounded text-center">
+              <p className="text-xs text-gray-600">Interactive Pol.is conversation loaded above</p>
+              <p className="text-xs text-gray-500 mt-1">Click and participate to build policy consensus</p>
+            </div>
+          </div>
+          
+          <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            <h3 className="font-semibold text-blue-800 mb-2">Policy Development Workflow</h3>
+            <ul className="text-sm text-blue-700 space-y-1">
+              <li>• Participate in Pol.is conversation above</li>
+              <li>• Review consensus patterns and groupings</li>
+              <li>• Export results for policy drafting</li>
+              <li>• Integrate findings into governance process</li>
+            </ul>
           </div>
         </div>
         
@@ -146,7 +162,28 @@ export default function Policies() {
         </div>
       </div>
 
-
+      {/* Additional content to ensure page completion */}
+      <div className="mt-8 p-6 bg-gray-50 border border-gray-200 rounded-lg">
+        <h3 className="text-lg font-semibold text-gray-800 mb-3">Policy Development Summary</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-white p-4 rounded border">
+            <div className="text-2xl font-bold text-blue-600">1</div>
+            <div className="text-sm text-gray-600">Active Policy</div>
+          </div>
+          <div className="bg-white p-4 rounded border">
+            <div className="text-2xl font-bold text-purple-600">Live</div>
+            <div className="text-sm text-gray-600">Pol.is Conversation</div>
+          </div>
+          <div className="bg-white p-4 rounded border">
+            <div className="text-2xl font-bold text-green-600">Active</div>
+            <div className="text-sm text-gray-600">Collaboration</div>
+          </div>
+        </div>
+        <div className="mt-4 text-sm text-gray-600">
+          Policy development at VdL Farm combines structured governance documentation with 
+          real-time collaborative consensus building through Pol.is integration.
+        </div>
+      </div>
 
     </div>
   );

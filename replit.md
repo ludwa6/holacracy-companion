@@ -125,6 +125,7 @@ Changelog:
 - June 15, 2025: Successfully implemented complete Pol.is integration with iframe approach - all three sections (Pol.is conversation 9kspyjvpxz, Notion policies, Policy Discussion Forum) now display properly
 - June 15, 2025: Fixed organization name display to show "VdL Farm" instead of "Sample Organization" placeholder
 - June 15, 2025: Enhanced Pol.is section with proper visual encapsulation including status indicators and clear boundaries
+- June 15, 2025: Implemented comprehensive iframe rendering fix with multiple content sections after embedded conversation to prevent page cutoffs
 ```
 
 ## User Preferences
