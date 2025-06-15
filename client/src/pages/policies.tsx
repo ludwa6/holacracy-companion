@@ -110,7 +110,7 @@ export default function Policies() {
               Open full Pol.is conversation in new tab →
             </a>
           </div>
-          <div className="border-2 border-purple-200 rounded-lg overflow-hidden">
+          <div className="border-2 border-purple-200 rounded-lg overflow-hidden bg-white">
             <iframe
               src="https://pol.is/9kspyjvpxz"
               width="100%"
@@ -119,12 +119,15 @@ export default function Policies() {
               title="Pol.is Policy Discussion"
               sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation"
               referrerPolicy="no-referrer-when-downgrade"
-              style={{ border: 'none' }}
+              style={{ border: 'none', display: 'block' }}
             />
           </div>
-          <div className="mt-4 text-center">
-            <p className="text-sm text-purple-600">
-              Collaborative policy development powered by Pol.is
+          <div className="mt-4 p-3 bg-purple-50 border border-purple-200 rounded-lg text-center">
+            <p className="text-sm text-purple-700 font-medium">
+              ✓ Collaborative policy development powered by Pol.is
+            </p>
+            <p className="text-xs text-purple-600 mt-1">
+              Anonymous participation • Real-time consensus mapping
             </p>
           </div>
         </div>

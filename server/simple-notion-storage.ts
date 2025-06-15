@@ -65,8 +65,8 @@ export class SimpleNotionStorage implements IStorage {
   async getUserOrganizations(userId: string): Promise<Organization[]> {
     return [{
       id: 1,
-      name: "Sample Organization",
-      description: "A sample organization for HolaFlow demonstration",
+      name: "VdL Farm",
+      description: "Holacracy governance for agricultural operations",
       ownerId: userId,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -77,8 +77,8 @@ export class SimpleNotionStorage implements IStorage {
     if (id === 1) {
       return {
         id: 1,
-        name: "Sample Organization",
-        description: "A sample organization for HolaFlow demonstration",
+        name: "VdL Farm",
+        description: "Holacracy governance for agricultural operations",
         ownerId: "sample-user",
         createdAt: new Date(),
         updatedAt: new Date(),
