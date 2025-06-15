@@ -672,7 +672,61 @@ export class SimpleNotionStorage implements IStorage {
   }
 
   async getPoliciesByOrganization(organizationId: number): Promise<Policy[]> {
-    return this.getPoliciesByCircle(1);
+    const db = await findDatabaseByTitle("Policies");
+    if (!db) {
+      return [
+        {
+          id: 1,
+          title: "ZéVan usage protocol",
+          content: "Sample policy content for demonstration purposes.",
+          circleId: 1,
+          createdByUserId: "sample-user",
+          isActive: true,
+          approvedAt: new Date(),
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        }
+      ];
+    }
+
+    try {
+      // Ensure circles are loaded to populate the mapping
+      await this.getCirclesByOrganization(organizationId);
+      
+      // Get all policies in a single query instead of per-circle
+      const response = await notion.databases.query({ database_id: db.id });
+      
+      return response.results.map((page: any, index) => {
+        // Find which circle this policy belongs to
+        const circleRelations = page.properties.Circle?.relation || [];
+        let circleId = 1; // Default circle
+        
+        if (circleRelations.length > 0) {
+          const circleNotionId = circleRelations[0].id;
+          // Find the matching circle ID from our mapping
+          this.circleNotionIdMap.forEach((notionId, id) => {
+            if (notionId === circleNotionId) {
+              circleId = id;
+            }
+          });
+        }
+
+        return {
+          id: this.generateIdFromNotionId(page.id),
+          title: page.properties.Title?.title?.[0]?.plain_text || "Untitled Policy",
+          content: page.properties.Content?.rich_text?.[0]?.plain_text || "",
+          circleId: circleId,
+          createdByUserId: "sample-user",
+          isActive: page.properties.Active?.checkbox !== false,
+          approvedAt: new Date(page.created_time),
+          createdAt: new Date(page.created_time),
+          updatedAt: new Date(page.last_edited_time),
+        };
+      });
+    } catch (error) {
+      console.error("Error fetching policies for organization:", error);
+      return [];
+    }
   }
 
   async getPolicy(id: number): Promise<Policy | undefined> {
