@@ -33,7 +33,6 @@ import {
   Building,
   Search,
   Filter,
-  CheckCircle,
 } from "lucide-react";
 
 export default function Policies() {
@@ -179,24 +178,14 @@ export default function Policies() {
 
   return (
     <div className="container mx-auto">
-      {/* Milestone Completion Notification */}
+      {/* Status Update */}
       <div className="mb-6 bg-green-50 border-l-4 border-green-400 p-4 rounded-r-lg">
-        <div className="flex items-center">
-          <div className="flex-shrink-0">
-            <CheckCircle className="h-5 w-5 text-green-400" />
-          </div>
-          <div className="ml-3">
-            <p className="text-sm font-medium text-green-800">
-              ✓ Milestone Completed: Pol.is integration repositioned and container styling fixed
-            </p>
-            <p className="text-xs text-green-600 mt-1">
-              All policy collaboration tools are now properly positioned and functional
-            </p>
-            <p className="text-xs text-green-600 mt-2">
-              📄 Project documentation is available in the `replit.md` file in your file panel
-            </p>
-          </div>
-        </div>
+        <p className="text-sm font-medium text-green-800">
+          ✓ Milestone Completed: Pol.is integration repositioned and container styling fixed
+        </p>
+        <p className="text-xs text-green-600 mt-1">
+          All policy collaboration tools are properly positioned and functional
+        </p>
       </div>
 
       <Header
@@ -352,29 +341,27 @@ export default function Policies() {
 
       {/* Pol.is Collaborative Policy Development */}
       <Card className="mt-6 border-2 border-green-500">
-        <CardHeader className="pb-3 bg-green-50 dark:bg-green-900">
-          <CardTitle className="flex items-center space-x-2 text-xl text-green-900 dark:text-green-100">
-            <FileText className="h-5 w-5 text-green-600 dark:text-green-300" />
-            <span>Pol.is Collaborative Policy Development</span>
+        <CardHeader className="bg-green-50">
+          <CardTitle className="text-xl text-green-900">
+            Pol.is Collaborative Policy Development
           </CardTitle>
-          <p className="text-sm text-green-700 dark:text-green-300 font-medium">
-            Large-scale democratic input and consensus building on organizational policies
+          <p className="text-sm text-green-700">
+            Large-scale democratic input and consensus building
           </p>
         </CardHeader>
-        <CardContent className="p-4">
-          <div className="bg-green-50 dark:bg-green-950 rounded-lg p-6 text-center">
-            <h3 className="text-xl font-bold text-green-900 dark:text-green-100 mb-4">
-              Pol.is Integration Ready
+        <CardContent className="p-6">
+          <div className="text-center">
+            <h3 className="text-lg font-bold text-green-900 mb-3">
+              Integration Ready
             </h3>
-            <p className="text-green-700 dark:text-green-300 mb-6">
-              This space is configured for Pol.is collaborative policy development. 
-              Connect your organization's Pol.is conversation URL to enable real-time consensus building.
+            <p className="text-green-700 mb-4">
+              Connect your Pol.is conversation URL for real-time consensus building
             </p>
-            <div className="grid grid-cols-2 gap-4 text-sm text-green-600 dark:text-green-400">
-              <div>• Real-time opinion clustering</div>
-              <div>• Democratic consensus mapping</div>
-              <div>• Anonymous participation options</div>
-              <div>• Large-scale policy input collection</div>
+            <div className="text-sm text-green-600">
+              <p>• Real-time opinion clustering</p>
+              <p>• Democratic consensus mapping</p>
+              <p>• Anonymous participation</p>
+              <p>• Large-scale policy input</p>
             </div>
           </div>
         </CardContent>
