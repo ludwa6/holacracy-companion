@@ -52,14 +52,14 @@ export default function Policies() {
   const queryClient = useQueryClient();
 
   const {
-    data: policies,
+    data: policies = [],
     isLoading: policiesLoading,
     error: policiesError,
   } = useQuery({
     queryKey: ["/api/organizations/1/policies"],
   });
 
-  const { data: circles } = useQuery({
+  const { data: circles = [] } = useQuery({
     queryKey: ["/api/organizations/1/circles"],
   });
 
@@ -150,7 +150,8 @@ export default function Policies() {
   };
 
   const getCircleName = (circleId: number) => {
-    const circle = circles?.find((c: any) => c.id === circleId);
+    if (!Array.isArray(circles)) return "Unknown Circle";
+    const circle = circles.find((c: any) => c.id === circleId);
     return circle?.name || "Unknown Circle";
   };
 
@@ -162,18 +163,18 @@ export default function Policies() {
     );
   }
 
-  const filteredPolicies = policies?.filter((policy: any) => {
+  const filteredPolicies = Array.isArray(policies) ? policies.filter((policy: any) => {
     const matchesCircle = circleFilter === "all" || policy.circleId.toString() === circleFilter;
     const matchesStatus = statusFilter === "all" || 
       (statusFilter === "active" && policy.isActive) ||
       (statusFilter === "archived" && !policy.isActive);
     return matchesCircle && matchesStatus;
-  }) || [];
+  }) : [];
 
   const stats = {
-    total: policies?.length || 0,
-    active: policies?.filter((p: any) => p.isActive).length || 0,
-    archived: policies?.filter((p: any) => !p.isActive).length || 0,
+    total: Array.isArray(policies) ? policies.length : 0,
+    active: Array.isArray(policies) ? policies.filter((p: any) => p.isActive).length : 0,
+    archived: Array.isArray(policies) ? policies.filter((p: any) => !p.isActive).length : 0,
   };
 
   return (
@@ -252,7 +253,7 @@ export default function Policies() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Circles</SelectItem>
-              {circles?.map((circle: any) => (
+              {Array.isArray(circles) && circles.map((circle: any) => (
                 <SelectItem key={circle.id} value={circle.id.toString()}>
                   {circle.name}
                 </SelectItem>
@@ -408,7 +409,7 @@ export default function Policies() {
                   <SelectValue placeholder="Select circle" />
                 </SelectTrigger>
                 <SelectContent>
-                  {circles?.map((circle: any) => (
+                  {Array.isArray(circles) && circles.map((circle: any) => (
                     <SelectItem key={circle.id} value={circle.id.toString()}>
                       {circle.name}
                     </SelectItem>
