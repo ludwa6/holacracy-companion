@@ -27,6 +27,31 @@ export default function Policies() {
     <div className="container mx-auto p-6 space-y-8">
       <Header title="Policies" />
       
+      {/* Policy Summary Statistics */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-green-50 border border-green-200 rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-green-900 mb-2">Active Policies</h3>
+          <p className="text-3xl font-bold text-green-700">
+            {Array.isArray(policies) ? policies.filter(p => p.isActive).length : 0}
+          </p>
+          <p className="text-sm text-green-600 mt-1">Currently in effect</p>
+        </div>
+        <div className="bg-orange-50 border border-orange-200 rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-orange-900 mb-2">Archived Policies</h3>
+          <p className="text-3xl font-bold text-orange-700">
+            {Array.isArray(policies) ? policies.filter(p => !p.isActive).length : 0}
+          </p>
+          <p className="text-sm text-orange-600 mt-1">No longer active</p>
+        </div>
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-blue-900 mb-2">Total Policies</h3>
+          <p className="text-3xl font-bold text-blue-700">
+            {Array.isArray(policies) ? policies.length : 0}
+          </p>
+          <p className="text-sm text-blue-600 mt-1">In your database</p>
+        </div>
+      </div>
+      
       {/* Section 1: HolaFlow Policies from Notion */}
       <div className="border-2 border-green-500 rounded-lg">
         <div className="bg-green-50 p-6 border-b-2 border-green-200">
