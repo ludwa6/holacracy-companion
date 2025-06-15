@@ -9,6 +9,10 @@ export default function Policies() {
     queryKey: ["/api/organizations/1/policies"],
   });
 
+  // Debug logging
+  console.log("Policies data:", policies);
+  console.log("Is loading:", isLoading);
+
   const handleAddComment = () => {
     if (!newComment.trim()) return;
     console.log("Comment added:", newComment);
