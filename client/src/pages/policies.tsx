@@ -342,50 +342,44 @@ export default function Policies() {
 
 
       {/* Policy Discussion Forum */}
-      <Card className="mt-6 border-2 border-blue-500 mb-8">
-        <CardHeader className="bg-blue-50">
-          <CardTitle className="text-xl text-blue-900">
-            Policy Discussion Forum
-          </CardTitle>
-          <p className="text-sm text-blue-700">
-            Collaborative policy development through structured dialogue
-          </p>
-        </CardHeader>
-        <CardContent className="p-6">
-          <div className="bg-blue-50 rounded-lg p-4">
-            <h3 className="text-lg font-bold text-blue-900 mb-4">
-              Policy Discussion Platform
-            </h3>
-            <div className="bg-white rounded-lg p-4 mb-4">
-              <h4 className="font-bold text-blue-900 mb-2">Remote Work Policy Enhancement</h4>
-              <p className="text-sm text-blue-600 mb-3">Initiated by Alex Chen • 2 days ago</p>
-              <p className="text-gray-700 mb-4">
-                "I propose we expand our remote work policy to include flexible time zones and async communication guidelines. This would help our distributed team collaborate more effectively while maintaining work-life balance."
-              </p>
-              <div className="space-x-2">
-                <Button variant="outline" size="sm">Agree (8)</Button>
-                <Button variant="outline" size="sm">Pass (2)</Button>
-                <Button variant="outline" size="sm">Discuss (5)</Button>
-              </div>
-            </div>
-            <div className="border-t pt-4">
-              <h4 className="font-bold text-blue-900 mb-3">Add Your Voice</h4>
-              <Textarea 
-                placeholder="Share your thoughts on policy improvements..."
-                value={newComment}
-                onChange={(e) => setNewComment(e.target.value)}
-                className="mb-3"
-              />
-              <Button 
-                onClick={handleAddComment}
-                disabled={!newComment.trim()}
-              >
-                Share Thought
-              </Button>
+      <div className="mt-6 p-6 border-2 border-blue-500 rounded-lg">
+        <h2 className="text-xl font-bold text-blue-900 mb-2">Policy Discussion Forum</h2>
+        <p className="text-blue-700 mb-4">Collaborative policy development through structured dialogue</p>
+        
+        <div className="bg-blue-50 rounded-lg p-4">
+          <h3 className="text-lg font-bold text-blue-900 mb-4">Policy Discussion Platform</h3>
+          
+          <div className="bg-white rounded-lg p-4 mb-4">
+            <h4 className="font-bold text-blue-900 mb-2">Remote Work Policy Enhancement</h4>
+            <p className="text-sm text-blue-600 mb-3">Initiated by Alex Chen • 2 days ago</p>
+            <p className="text-gray-700 mb-4">I propose we expand our remote work policy to include flexible time zones and async communication guidelines.</p>
+            
+            <div className="space-x-2">
+              <button className="px-3 py-1 border rounded text-sm">Agree (8)</button>
+              <button className="px-3 py-1 border rounded text-sm">Pass (2)</button>
+              <button className="px-3 py-1 border rounded text-sm">Discuss (5)</button>
             </div>
           </div>
-        </CardContent>
-      </Card>
+          
+          <div className="border-t pt-4">
+            <h4 className="font-bold text-blue-900 mb-3">Add Your Voice</h4>
+            <textarea 
+              placeholder="Share your thoughts on policy improvements..."
+              value={newComment}
+              onChange={(e) => setNewComment(e.target.value)}
+              className="w-full p-3 border rounded mb-3"
+              rows={3}
+            />
+            <button 
+              onClick={handleAddComment}
+              disabled={!newComment.trim()}
+              className="px-4 py-2 bg-blue-600 text-white rounded disabled:opacity-50"
+            >
+              Share Thought
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* New Policy Dialog */}
       <Dialog open={isNewPolicyOpen} onOpenChange={setIsNewPolicyOpen}>
