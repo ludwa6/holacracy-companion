@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import Header from "@/components/layout/header";
 
-export default function PoliciesWorking() {
+export default function Policies() {
   const [newComment, setNewComment] = useState("");
 
   const { data: policies = [], isLoading } = useQuery({
