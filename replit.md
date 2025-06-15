@@ -128,6 +128,7 @@ Changelog:
 - June 15, 2025: Implemented comprehensive iframe rendering fix with multiple content sections after embedded conversation to prevent page cutoffs
 - June 15, 2025: Resolved iframe visibility issue by increasing height to 1200px and adding prominent call-to-action for full conversation access
 - June 15, 2025: Fixed iframe usability by converting to 400px preview with prominent external link and proper page closure ensuring full scrollability
+- June 15, 2025: Deployed production version with functional Pol.is integration via external link - page cuts off after call-to-action but remains usable
 ```
 
 ## User Preferences
