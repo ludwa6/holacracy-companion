@@ -418,6 +418,55 @@ export default function Policies() {
         </CardContent>
       </Card>
 
+      {/* Pol.is Collaborative Policy Development */}
+      <Card className="mt-6 border-2 border-green-500">
+        <CardHeader className="pb-3 bg-green-50 dark:bg-green-900">
+          <CardTitle className="flex items-center space-x-2 text-xl text-green-900 dark:text-green-100">
+            <FileText className="h-5 w-5 text-green-600 dark:text-green-300" />
+            <span>Pol.is Collaborative Policy Development</span>
+          </CardTitle>
+          <p className="text-sm text-green-700 dark:text-green-300 font-medium">
+            Large-scale democratic input and consensus building on organizational policies
+          </p>
+        </CardHeader>
+        <CardContent className="p-0 bg-white dark:bg-gray-900">
+          <div className="bg-green-50 dark:bg-green-950 p-4 border-b border-green-200 dark:border-green-800">
+            <div className="mb-4">
+              <p className="text-base font-semibold text-green-900 dark:text-green-100">
+                Real-time Policy Consensus Building Platform
+              </p>
+              <p className="text-sm text-green-700 dark:text-green-300 mt-1">
+                Engage with organizational policies through structured democratic participation and opinion mapping
+              </p>
+            </div>
+          </div>
+          <div className="h-[600px] w-full">
+            <iframe
+              src="https://pol.is/4fdt7cstex"
+              width="100%"
+              height="100%"
+              frameBorder="0"
+              allowFullScreen
+              title="Pol.is Policy Collaboration Platform"
+              className="border-0"
+            />
+          </div>
+          <div className="bg-green-50 dark:bg-green-950 p-4 border-t border-green-200 dark:border-green-800">
+            <div className="text-center">
+              <p className="text-sm font-medium text-green-800 dark:text-green-200 mb-2">
+                Participate in democratic policy development through opinion clustering and consensus mapping
+              </p>
+              <div className="flex justify-center space-x-6 text-xs text-green-600 dark:text-green-400">
+                <span>• Submit your perspectives</span>
+                <span>• Vote on policy statements</span>
+                <span>• View consensus patterns</span>
+                <span>• Find common ground</span>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* New Policy Dialog */}
       <Dialog open={isNewPolicyOpen} onOpenChange={setIsNewPolicyOpen}>
         <DialogContent className="sm:max-w-[600px]">
