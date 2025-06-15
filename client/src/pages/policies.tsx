@@ -343,88 +343,45 @@ export default function Policies() {
 
       {/* Policy Discussion Forum */}
       <Card className="mt-6 border-2 border-blue-500 mb-8">
-        <CardHeader className="pb-3 bg-blue-50 dark:bg-blue-900">
-          <CardTitle className="flex items-center space-x-2 text-xl text-blue-900 dark:text-blue-100">
-            <FileText className="h-5 w-5 text-blue-600 dark:text-blue-300" />
-            <span>Policy Discussion Forum</span>
+        <CardHeader className="bg-blue-50">
+          <CardTitle className="text-xl text-blue-900">
+            Policy Discussion Forum
           </CardTitle>
-          <p className="text-sm text-blue-700 dark:text-blue-300 font-medium">
+          <p className="text-sm text-blue-700">
             Collaborative policy development through structured dialogue
           </p>
         </CardHeader>
-        <CardContent className="p-4 bg-white dark:bg-gray-900">
-          <div className="bg-blue-50 dark:bg-blue-950 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
-            <div className="mb-4">
-              <p className="text-base font-semibold text-blue-900 dark:text-blue-100">
-                Policy Discussion Platform - Share your views on organizational policies
+        <CardContent className="p-6">
+          <div className="bg-blue-50 rounded-lg p-4">
+            <h3 className="text-lg font-bold text-blue-900 mb-4">
+              Policy Discussion Platform
+            </h3>
+            <div className="bg-white rounded-lg p-4 mb-4">
+              <h4 className="font-bold text-blue-900 mb-2">Remote Work Policy Enhancement</h4>
+              <p className="text-sm text-blue-600 mb-3">Initiated by Alex Chen • 2 days ago</p>
+              <p className="text-gray-700 mb-4">
+                "I propose we expand our remote work policy to include flexible time zones and async communication guidelines. This would help our distributed team collaborate more effectively while maintaining work-life balance."
               </p>
-            </div>
-            <div className="space-y-4">
-              <div className="space-y-4">
-                <div className="bg-white dark:bg-gray-800 p-6 rounded-lg border-2 border-blue-200 dark:border-blue-700 shadow-sm">
-                  <div className="flex items-start space-x-4">
-                    <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center flex-shrink-0">
-                      <User className="h-6 w-6 text-blue-600 dark:text-blue-300" />
-                    </div>
-                    <div className="flex-1">
-                      <div className="mb-3">
-                        <h4 className="font-bold text-lg text-blue-900 dark:text-blue-100">Remote Work Policy Enhancement</h4>
-                        <p className="text-sm text-blue-600 dark:text-blue-400 font-medium">Initiated by Alex Chen • 2 days ago</p>
-                      </div>
-                      <div className="space-y-3">
-                        <p className="text-base text-gray-700 dark:text-gray-300 leading-relaxed">
-                          "I propose we expand our remote work policy to include flexible time zones and async communication guidelines. This would help our distributed team collaborate more effectively while maintaining work-life balance."
-                        </p>
-                        <div className="flex items-center space-x-4 pt-2">
-                          <Button variant="outline" size="sm" className="text-green-600 hover:text-green-700 dark:text-green-400">
-                            👍 Agree (8)
-                          </Button>
-                          <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700 dark:text-red-400">
-                            👎 Pass (2)
-                          </Button>
-                          <Button variant="outline" size="sm" className="text-blue-600 hover:text-blue-700 dark:text-blue-400">
-                            💬 Discuss (5)
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="border-t-2 border-blue-300 dark:border-blue-600 pt-6 mt-6">
-                <h3 className="text-lg font-bold text-blue-900 dark:text-blue-100 mb-4">Add Your Voice to the Discussion</h3>
-                <div className="flex space-x-4">
-                  <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center flex-shrink-0">
-                    <User className="h-6 w-6 text-purple-600 dark:text-purple-300" />
-                  </div>
-                  <div className="flex-1">
-                    <Textarea
-                      placeholder="Share your thoughts on policy improvements..."
-                      value={newComment}
-                      onChange={(e) => setNewComment(e.target.value)}
-                      className="min-h-[120px] text-base border-2 border-blue-200 dark:border-blue-700 focus:border-blue-500 dark:focus:border-blue-400"
-                    />
-                    <div className="flex justify-between items-center mt-4">
-                      <p className="text-sm font-medium text-blue-700 dark:text-blue-300">
-                        Your input helps shape organizational policies
-                      </p>
-                      <Button 
-                        onClick={handleAddComment}
-                        disabled={!newComment.trim()}
-                        className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2"
-                      >
-                        Share Thought
-                      </Button>
-                    </div>
-                  </div>
-                </div>
+              <div className="space-x-2">
+                <Button variant="outline" size="sm">Agree (8)</Button>
+                <Button variant="outline" size="sm">Pass (2)</Button>
+                <Button variant="outline" size="sm">Discuss (5)</Button>
               </div>
             </div>
-            <div className="mt-6 pt-4 border-t-2 border-blue-300 dark:border-blue-600">
-              <p className="text-base font-semibold text-blue-900 dark:text-blue-100 text-center">
-                Participate in collaborative policy development through structured dialogue
-              </p>
+            <div className="border-t pt-4">
+              <h4 className="font-bold text-blue-900 mb-3">Add Your Voice</h4>
+              <Textarea 
+                placeholder="Share your thoughts on policy improvements..."
+                value={newComment}
+                onChange={(e) => setNewComment(e.target.value)}
+                className="mb-3"
+              />
+              <Button 
+                onClick={handleAddComment}
+                disabled={!newComment.trim()}
+              >
+                Share Thought
+              </Button>
             </div>
           </div>
         </CardContent>
