@@ -120,6 +120,7 @@ Changelog:
 - June 14, 2025: Added Pol.is collaborative policy development tool to Policies page
 - June 14, 2025: Fixed critical Policy Discussion Forum rendering issue - corrected malformed JSX structure that prevented content after policies list from displaying
 - June 14, 2025: Successfully implemented Pol.is collaborative policy development platform below Policy Discussion Forum with 600px iframe integration
+- June 14, 2025: Repositioned Pol.is above Policy Discussion Forum, fixed container styling with proper margins and boundaries
 ```
 
 ## User Preferences
