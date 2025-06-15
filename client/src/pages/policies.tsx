@@ -37,14 +37,15 @@ export default function Policies() {
             Real-time consensus building and opinion mapping platform
           </p>
         </div>
-        <div className="p-4 bg-white">
+        <div className="p-4 bg-white" style={{ minHeight: '650px' }}>
           <iframe
             src="https://pol.is/9kspyjvpxz"
             width="100%"
             height="600"
-            style={{ border: 'none', borderRadius: '8px' }}
+            frameBorder="0"
             title="Pol.is Policy Discussion"
             sandbox="allow-scripts allow-same-origin allow-forms"
+            style={{ display: 'block', maxWidth: '100%' }}
           />
         </div>
       </div>
