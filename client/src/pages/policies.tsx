@@ -9,9 +9,7 @@ export default function Policies() {
     queryKey: ["/api/organizations/1/policies"],
   });
 
-  // Debug logging
-  console.log("Policies data:", policies);
-  console.log("Is loading:", isLoading);
+
 
   const handleAddComment = () => {
     if (!newComment.trim()) return;
@@ -125,63 +123,7 @@ export default function Policies() {
         </div>
       </div>
 
-      {/* Section 3: Policy Discussion Forum */}
-      <div className="border-2 border-blue-500 rounded-lg overflow-hidden">
-        <div className="bg-blue-50 p-6">
-          <h2 className="text-xl font-bold text-blue-900 mb-2">
-            Policy Discussion Forum
-          </h2>
-          <p className="text-blue-700">
-            Collaborative policy development through structured dialogue
-          </p>
-        </div>
-        <div className="p-6">
-          <div className="bg-blue-50 rounded-lg p-4">
-            <h3 className="text-lg font-bold text-blue-900 mb-4">
-              Policy Discussion Platform
-            </h3>
-            
-            <div className="bg-white rounded-lg p-4 mb-4">
-              <h4 className="font-bold text-blue-900 mb-2">Remote Work Policy Enhancement</h4>
-              <p className="text-sm text-blue-600 mb-3">Initiated by Alex Chen • 2 days ago</p>
-              <p className="text-gray-700 mb-4">
-                I propose we expand our remote work policy to include flexible time zones and async communication guidelines.
-              </p>
-              <div className="space-x-2">
-                <button className="px-3 py-1 border rounded text-sm bg-green-50 hover:bg-green-100">Agree (8)</button>
-                <button className="px-3 py-1 border rounded text-sm bg-red-50 hover:bg-red-100">Pass (2)</button>
-                <button className="px-3 py-1 border rounded text-sm bg-blue-50 hover:bg-blue-100">Discuss (5)</button>
-              </div>
-            </div>
-            
-            <div className="border-t pt-4">
-              <h4 className="font-bold text-blue-900 mb-3">Add Your Voice</h4>
-              <textarea 
-                placeholder="Share your thoughts on policy improvements..."
-                value={newComment}
-                onChange={(e) => setNewComment(e.target.value)}
-                className="w-full p-3 border rounded mb-3"
-                rows={3}
-              />
-              <button 
-                onClick={handleAddComment}
-                disabled={!newComment.trim()}
-                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
-              >
-                Share Thought
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      {/* Test section to verify complete rendering */}
-      <div className="bg-gray-100 p-4 rounded">
-        <h3 className="font-bold mb-2">Rendering Verification</h3>
-        <p>✓ All three sections loaded successfully</p>
-        <p>✓ Policies from Notion: {Array.isArray(policies) ? policies.length : 0} found</p>
-        <p>✓ Page rendered completely without errors</p>
-      </div>
 
     </div>
   );
