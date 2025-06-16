@@ -845,15 +845,15 @@ export class SimpleNotionStorage implements IStorage {
 
       console.log("Found Context database:", contextDb.id);
 
-      // Fetch content from the Context database
-      const response = await notion.databases.query({
+      // First, get all entries to find published ones
+      const allResponse = await notion.databases.query({
         database_id: contextDb.id,
         page_size: 10
       });
 
-      console.log("Context database query response:", response.results.length, "results");
+      console.log("Context database query response:", allResponse.results.length, "total results");
 
-      if (response.results.length === 0) {
+      if (allResponse.results.length === 0) {
         return {
           title: "Organization Context",
           content: "<p>Context database found but no entries yet. Please add content to your Context database in Notion.</p>",
@@ -861,34 +861,104 @@ export class SimpleNotionStorage implements IStorage {
         };
       }
 
-      // Get the first page from the database
-      const page = response.results[0] as any;
-      const pageTitle = page.properties.Title?.title?.[0]?.plain_text || "Organization Context";
-      const contentText = page.properties.Content?.rich_text?.[0]?.plain_text || "";
+      // Find published entries first
+      let page = null;
+      let foundPublished = false;
       
-      // If we have content in the properties, use that
-      if (contentText) {
-        return {
-          title: pageTitle,
-          content: `<p>${contentText}</p>`,
-          updatedAt: page.last_edited_time || new Date().toISOString(),
-        };
+      for (const result of allResponse.results) {
+        const resultData = result as any;
+        const status = resultData.properties.Status?.select?.name;
+        const title = resultData.properties.Title?.title?.[0]?.plain_text;
+        console.log(`Entry: "${title}" - Status: ${status}`);
+        
+        if (status === "Published" && !foundPublished) {
+          page = resultData;
+          foundPublished = true;
+          console.log("Using published entry:", title);
+          break;
+        }
       }
 
-      // Otherwise, try to fetch page content (blocks)
-      const blocks = await notion.blocks.children.list({
-        block_id: page.id,
-      });
-
-      // Convert blocks to HTML-like content
-      let content = "";
-      for (const block of blocks.results) {
-        content += this.convertBlockToHtml(block as any);
+      // If no published entry found, use the most recent entry
+      if (!page) {
+        page = allResponse.results[0] as any;
+        const title = page.properties.Title?.title?.[0]?.plain_text;
+        console.log("No published entry found, using most recent entry:", title);
       }
 
+      const pageTitle = page.properties.Title?.title?.[0]?.plain_text || "Organization Context";
+      
+      // Try to get content from the page blocks first (this will have full content)
+      try {
+        const blocks = await notion.blocks.children.list({
+          block_id: page.id,
+          page_size: 100
+        });
+
+        if (blocks.results.length > 0) {
+          let fullContent = "";
+          
+          for (const block of blocks.results) {
+            const blockData = block as any;
+            if (blockData.type === "paragraph" && blockData.paragraph?.rich_text) {
+              for (const textSegment of blockData.paragraph.rich_text) {
+                if (textSegment.plain_text) {
+                  let text = textSegment.plain_text;
+                  // Apply formatting
+                  if (textSegment.annotations?.bold) {
+                    text = `<strong>${text}</strong>`;
+                  }
+                  if (textSegment.annotations?.italic) {
+                    text = `<em>${text}</em>`;
+                  }
+                  if (textSegment.annotations?.underline) {
+                    text = `<u>${text}</u>`;
+                  }
+                  fullContent += text;
+                }
+              }
+              fullContent += "<br/>";
+            }
+          }
+          
+          if (fullContent) {
+            return {
+              title: pageTitle,
+              content: `<p>${fullContent}</p>`,
+              updatedAt: page.last_edited_time || new Date().toISOString(),
+            };
+          }
+        }
+      } catch (blockError) {
+        console.warn("Could not fetch page blocks, falling back to property content:", blockError);
+      }
+      
+      // Fallback to property content if blocks don't work
+      const contentRichText = page.properties.Content?.rich_text || [];
+      let contentText = "";
+      
+      // Reconstruct the full text from rich text segments
+      for (const textSegment of contentRichText) {
+        if (textSegment.plain_text) {
+          let text = textSegment.plain_text;
+          // Apply formatting based on annotations
+          if (textSegment.annotations?.bold) {
+            text = `<strong>${text}</strong>`;
+          }
+          if (textSegment.annotations?.italic) {
+            text = `<em>${text}</em>`;
+          }
+          if (textSegment.annotations?.underline) {
+            text = `<u>${text}</u>`;
+          }
+          contentText += text;
+        }
+      }
+      
+      // Return the content we found
       return {
         title: pageTitle,
-        content: content || "<p>Found context entry but no content. Please add content to your Context entry in Notion.</p>",
+        content: contentText ? `<p>${contentText}</p>` : "<p>No content available</p>",
         updatedAt: page.last_edited_time || new Date().toISOString(),
       };
 
