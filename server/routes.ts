@@ -689,8 +689,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (mode === 'postgresql') {
         process.env.USE_POSTGRESQL_STORAGE = 'true';
         console.log('Switched to PostgreSQL storage - syncing data from Notion...');
-        await syncService.syncAll();
-        res.json({ success: true, message: "Switched to PostgreSQL storage and synced data" });
+        
+        // Set a timeout for the sync operation
+        const syncPromise = syncService.syncAll();
+        const timeoutPromise = new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Sync operation timed out')), 30000) // 30 second timeout
+        );
+        
+        try {
+          await Promise.race([syncPromise, timeoutPromise]);
+          res.json({ success: true, message: "Switched to PostgreSQL storage and synced data" });
+        } catch (syncError) {
+          console.warn('Sync operation failed or timed out, but storage mode switched:', syncError);
+          res.json({ 
+            success: true, 
+            message: "Switched to PostgreSQL storage (sync incomplete - data may be stale)",
+            warning: "Sync operation timed out - some data may not be current"
+          });
+        }
       } else {
         process.env.USE_POSTGRESQL_STORAGE = 'false';
         console.log('Switched to Notion storage');

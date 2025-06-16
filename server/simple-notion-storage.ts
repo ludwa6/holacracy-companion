@@ -829,43 +829,53 @@ export class SimpleNotionStorage implements IStorage {
     }>;
   }> {
     try {
-      // Look for or create a "Context" page linked to the HolaFlow Admin page
+      // Look for existing Context database
       const contextDb = await findDatabaseByTitle("Context");
       
       if (!contextDb) {
-        // Create the Context page/database if it doesn't exist
+        // Create the Context database if it doesn't exist
+        console.log("Creating Context database...");
         await this.createContextPage();
         return {
           title: "Organization Context",
-          content: "<p>Context page created successfully. Please add content to your Notion workspace.</p>",
+          content: "<p>Context database created successfully. Please add content to your Context database in Notion.</p>",
           updatedAt: new Date().toISOString(),
         };
       }
+
+      console.log("Found Context database:", contextDb.id);
 
       // Fetch content from the Context database
       const response = await notion.databases.query({
         database_id: contextDb.id,
-        sorts: [
-          {
-            property: "Last edited time",
-            direction: "descending"
-          }
-        ],
-        page_size: 1
+        page_size: 10
       });
+
+      console.log("Context database query response:", response.results.length, "results");
 
       if (response.results.length === 0) {
         return {
           title: "Organization Context",
-          content: "<p>No context content found. Please add content to your Context page in Notion.</p>",
+          content: "<p>Context database found but no entries yet. Please add content to your Context database in Notion.</p>",
           updatedAt: new Date().toISOString(),
         };
       }
 
+      // Get the first page from the database
       const page = response.results[0] as any;
       const pageTitle = page.properties.Title?.title?.[0]?.plain_text || "Organization Context";
+      const contentText = page.properties.Content?.rich_text?.[0]?.plain_text || "";
       
-      // Fetch page content (blocks)
+      // If we have content in the properties, use that
+      if (contentText) {
+        return {
+          title: pageTitle,
+          content: `<p>${contentText}</p>`,
+          updatedAt: page.last_edited_time || new Date().toISOString(),
+        };
+      }
+
+      // Otherwise, try to fetch page content (blocks)
       const blocks = await notion.blocks.children.list({
         block_id: page.id,
       });
@@ -878,15 +888,15 @@ export class SimpleNotionStorage implements IStorage {
 
       return {
         title: pageTitle,
-        content: content || "<p>Context content is being prepared. Please check your Notion workspace.</p>",
-        updatedAt: page.last_edited_time,
+        content: content || "<p>Found context entry but no content. Please add content to your Context entry in Notion.</p>",
+        updatedAt: page.last_edited_time || new Date().toISOString(),
       };
 
     } catch (error) {
       console.error("Error fetching context content from Notion:", error);
       return {
         title: "Organization Context",
-        content: "<p>Unable to load context content. Please ensure your Context page exists in Notion and is properly configured.</p>",
+        content: "<p>Error loading context content. Check console for details.</p>",
         updatedAt: new Date().toISOString(),
       };
     }

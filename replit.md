@@ -132,6 +132,8 @@ Changelog:
 - June 15, 2025: Optimized roles page performance by implementing single batch query instead of per-circle API calls - reduced loading time from minutes to seconds
 - June 15, 2025: Optimized policies page performance using database caching and streamlined queries - reduced response time from 20+ seconds to ~5 seconds
 - June 16, 2025: Added Context page feature with markdown rendering from new Notion database - positioned in sidebar below Dashboard link, automatically creates Context database in Notion workspace
+- June 16, 2025: Fixed Context page database connection and content rendering - now successfully displays user content from Notion Context database
+- June 16, 2025: Resolved storage switching timeout errors by implementing 30-second timeout handler with graceful fallback messaging
 ```
 
 ## User Preferences
