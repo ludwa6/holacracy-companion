@@ -134,6 +134,7 @@ Changelog:
 - June 16, 2025: Added Context page feature with markdown rendering from new Notion database - positioned in sidebar below Dashboard link, automatically creates Context database in Notion workspace
 - June 16, 2025: Fixed Context page database connection and content rendering - now successfully displays user content from Notion Context database
 - June 16, 2025: Resolved storage switching timeout errors by implementing 30-second timeout handler with graceful fallback messaging
+- June 16, 2025: Fixed Context page content truncation and status filtering - now prioritizes "Published" entries over "Draft" and displays full content with proper markdown formatting
 ```
 
 ## User Preferences

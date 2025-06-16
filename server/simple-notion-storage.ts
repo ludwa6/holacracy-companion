@@ -974,10 +974,11 @@ export class SimpleNotionStorage implements IStorage {
 
   private async createContextPage(): Promise<void> {
     try {
+      const pageId = process.env.NOTION_PAGE_URL!.match(/([a-f0-9]{32})/i)?.[1] || "";
       await notion.databases.create({
         parent: {
           type: "page_id",
-          page_id: process.env.NOTION_PAGE_URL!.match(/([a-f0-9]{32})/i)?.[1] || ""
+          page_id: pageId
         },
         title: [
           {
