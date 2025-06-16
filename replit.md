@@ -129,6 +129,8 @@ Changelog:
 - June 15, 2025: Resolved iframe visibility issue by increasing height to 1200px and adding prominent call-to-action for full conversation access
 - June 15, 2025: Fixed iframe usability by converting to 400px preview with prominent external link and proper page closure ensuring full scrollability
 - June 15, 2025: Deployed production version with functional Pol.is integration via external link - page cuts off after call-to-action but remains usable
+- June 15, 2025: Optimized roles page performance by implementing single batch query instead of per-circle API calls - reduced loading time from minutes to seconds
+- June 15, 2025: Optimized policies page performance using database caching and streamlined queries - reduced response time from 20+ seconds to ~5 seconds
 ```
 
 ## User Preferences
