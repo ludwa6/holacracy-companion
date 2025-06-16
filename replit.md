@@ -131,6 +131,7 @@ Changelog:
 - June 15, 2025: Deployed production version with functional Pol.is integration via external link - page cuts off after call-to-action but remains usable
 - June 15, 2025: Optimized roles page performance by implementing single batch query instead of per-circle API calls - reduced loading time from minutes to seconds
 - June 15, 2025: Optimized policies page performance using database caching and streamlined queries - reduced response time from 20+ seconds to ~5 seconds
+- June 16, 2025: Added Context page feature with markdown rendering from new Notion database - positioned in sidebar below Dashboard link, automatically creates Context database in Notion workspace
 ```
 
 ## User Preferences

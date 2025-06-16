@@ -1,4 +1,4 @@
-import { notion, findDatabaseByTitle, getNotionDatabases } from "./notion";
+import { notion, findDatabaseByTitle, getNotionDatabases, createDatabaseIfNotExists } from "./notion";
 import type {
   User,
   UpsertUser,
@@ -817,5 +817,149 @@ export class SimpleNotionStorage implements IStorage {
       openTensionCount: tensions.filter(t => t.status === "In Process" || t.status === "Open").length,
       upcomingMeetingCount: meetings.filter(m => m.status === "Scheduled").length,
     };
+  }
+
+  async getContextContent(): Promise<{
+    title: string;
+    content: string;
+    updatedAt: string;
+    sections?: Array<{
+      title: string;
+      content: string;
+    }>;
+  }> {
+    try {
+      // Look for or create a "Context" page linked to the HolaFlow Admin page
+      const contextDb = await findDatabaseByTitle("Context");
+      
+      if (!contextDb) {
+        // Create the Context page/database if it doesn't exist
+        await this.createContextPage();
+        return {
+          title: "Organization Context",
+          content: "<p>Context page created successfully. Please add content to your Notion workspace.</p>",
+          updatedAt: new Date().toISOString(),
+        };
+      }
+
+      // Fetch content from the Context database
+      const response = await notion.databases.query({
+        database_id: contextDb.id,
+        sorts: [
+          {
+            property: "Last edited time",
+            direction: "descending"
+          }
+        ],
+        page_size: 1
+      });
+
+      if (response.results.length === 0) {
+        return {
+          title: "Organization Context",
+          content: "<p>No context content found. Please add content to your Context page in Notion.</p>",
+          updatedAt: new Date().toISOString(),
+        };
+      }
+
+      const page = response.results[0] as any;
+      const pageTitle = page.properties.Title?.title?.[0]?.plain_text || "Organization Context";
+      
+      // Fetch page content (blocks)
+      const blocks = await notion.blocks.children.list({
+        block_id: page.id,
+      });
+
+      // Convert blocks to HTML-like content
+      let content = "";
+      for (const block of blocks.results) {
+        content += this.convertBlockToHtml(block as any);
+      }
+
+      return {
+        title: pageTitle,
+        content: content || "<p>Context content is being prepared. Please check your Notion workspace.</p>",
+        updatedAt: page.last_edited_time,
+      };
+
+    } catch (error) {
+      console.error("Error fetching context content from Notion:", error);
+      return {
+        title: "Organization Context",
+        content: "<p>Unable to load context content. Please ensure your Context page exists in Notion and is properly configured.</p>",
+        updatedAt: new Date().toISOString(),
+      };
+    }
+  }
+
+  private async createContextPage(): Promise<void> {
+    try {
+      await notion.databases.create({
+        parent: {
+          type: "page_id",
+          page_id: process.env.NOTION_PAGE_URL!.match(/([a-f0-9]{32})/i)?.[1] || ""
+        },
+        title: [
+          {
+            type: "text",
+            text: {
+              content: "Context"
+            }
+          }
+        ],
+        properties: {
+          Title: {
+            title: {}
+          },
+          Content: {
+            rich_text: {}
+          },
+          Status: {
+            select: {
+              options: [
+                { name: "Draft", color: "yellow" },
+                { name: "Published", color: "green" },
+                { name: "Archived", color: "gray" }
+              ]
+            }
+          }
+        }
+      });
+
+      console.log("Context database created successfully");
+    } catch (error) {
+      console.error("Error creating Context database:", error);
+    }
+  }
+
+  private convertBlockToHtml(block: any): string {
+    switch (block.type) {
+      case "paragraph":
+        const text = block.paragraph.rich_text?.map((t: any) => t.plain_text).join("") || "";
+        return `<p>${text}</p>`;
+      
+      case "heading_1":
+        const h1Text = block.heading_1.rich_text?.map((t: any) => t.plain_text).join("") || "";
+        return `<h1>${h1Text}</h1>`;
+      
+      case "heading_2":
+        const h2Text = block.heading_2.rich_text?.map((t: any) => t.plain_text).join("") || "";
+        return `<h2>${h2Text}</h2>`;
+      
+      case "heading_3":
+        const h3Text = block.heading_3.rich_text?.map((t: any) => t.plain_text).join("") || "";
+        return `<h3>${h3Text}</h3>`;
+      
+      case "bulleted_list_item":
+        const listText = block.bulleted_list_item.rich_text?.map((t: any) => t.plain_text).join("") || "";
+        return `<li>${listText}</li>`;
+      
+      case "numbered_list_item":
+        const numberedText = block.numbered_list_item.rich_text?.map((t: any) => t.plain_text).join("") || "";
+        return `<li>${numberedText}</li>`;
+      
+      default:
+        return "";
+    }
   }
 }

@@ -478,6 +478,23 @@ export class DatabaseStorage implements IStorage {
       upcomingMeetingCount: meetingResult.length,
     };
   }
+
+  async getContextContent(): Promise<{
+    title: string;
+    content: string;
+    updatedAt: string;
+    sections?: Array<{
+      title: string;
+      content: string;
+    }>;
+  }> {
+    // Fallback for database storage - return placeholder until Notion context is available
+    return {
+      title: "Organization Context",
+      content: "<p>Context information will be available when using Notion storage mode.</p>",
+      updatedAt: new Date().toISOString(),
+    };
+  }
 }
 
 import { SimpleNotionStorage } from "./simple-notion-storage";
