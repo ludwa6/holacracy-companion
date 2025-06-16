@@ -25,7 +25,7 @@ function Router() {
       <Route path="/login" component={Login} />
       <div className="flex h-screen">
         <Sidebar />
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex-1 flex flex-col overflow-hidden lg:ml-0 pt-16 lg:pt-0">
           <Route path="/" component={Dashboard} />
           <Route path="/context" component={Context} />
           <Route path="/structure" component={OrganizationStructure} />
