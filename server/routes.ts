@@ -461,6 +461,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Context page endpoint
+  app.get("/api/organizations/:orgId/context", async (req: any, res) => {
+    try {
+      const contextContent = await storage.getContextContent();
+      res.json(contextContent);
+    } catch (error) {
+      console.error("Error fetching context content:", error);
+      res.status(500).json({ message: "Failed to fetch context content" });
+    }
+  });
+
   app.get("/api/organizations/:orgId/tensions", async (req: any, res) => {
     try {
       const organizationId = parseInt(req.params.orgId);

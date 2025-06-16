@@ -91,6 +91,17 @@ export interface IStorage {
     openTensionCount: number;
     upcomingMeetingCount: number;
   }>;
+  
+  // Context content
+  getContextContent(): Promise<{
+    title: string;
+    content: string;
+    updatedAt: string;
+    sections?: Array<{
+      title: string;
+      content: string;
+    }>;
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {

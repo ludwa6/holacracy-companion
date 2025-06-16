@@ -12,6 +12,7 @@ import Meetings from "@/pages/meetings";
 import Policies from "@/pages/policies";
 import Reports from "@/pages/reports";
 import NetworkMap from "@/pages/network-map";
+import Context from "@/pages/context";
 import Landing from "@/pages/landing";
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
@@ -26,6 +27,7 @@ function Router() {
         <Sidebar />
         <div className="flex-1 flex flex-col overflow-hidden">
           <Route path="/" component={Dashboard} />
+          <Route path="/context" component={Context} />
           <Route path="/structure" component={OrganizationStructure} />
           <Route path="/roles" component={Roles} />
           <Route path="/tensions" component={Tensions} />

@@ -12,6 +12,7 @@ import {
   FileText, 
   ChartBar, 
   Network,
+  BookOpen,
   Settings,
   ChevronDown,
   LogOut
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: BarChart3 },
+  { name: "Context", href: "/context", icon: BookOpen },
   { name: "Organization Structure", href: "/structure", icon: Building },
   { name: "Roles & Assignments", href: "/roles", icon: Users },
   { name: "Tensions", href: "/tensions", icon: AlertTriangle },
